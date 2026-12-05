@@ -1,0 +1,92 @@
+[
+  {
+    "bieg": "qwen-nanocoder_r1",
+    "source_run": "k3-r1-nanocoder_qwen3.8-27b_bare_nanocoder",
+    "metrics": {
+      "model": "qwen/qwen3.8-27b",
+      "variant": "bare",
+      "harness": "nanocoder",
+      "seconds": 1731.72,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "html_lines": 934,
+      "model_reloaded": true,
+      "tokens_per_second": null,
+      "usage_proxy": {
+        "prompt_tokens": 1738493,
+        "completion_tokens": 61722,
+        "reasoning_tokens": 36954,
+        "gen_tok_s": 37.0
+      }
+    },
+    "grader": {
+      "score": 24,
+      "total": 29
+    }
+  },
+  {
+    "bieg": "qwen-nanocoder_r2",
+    "source_run": "k3-r2-nanocoder_qwen3.8-27b_bare_nanocoder",
+    "metrics": {
+      "model": "qwen/qwen3.8-27b",
+      "variant": "bare",
+      "harness": "nanocoder",
+      "seconds": 1967.07,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "html_lines": 939,
+      "model_reloaded": true,
+      "tokens_per_second": null,
+      "usage_proxy": {
+        "prompt_tokens": 1721255,
+        "completion_tokens": 69953,
+        "reasoning_tokens": 47173,
+        "gen_tok_s": 40.0
+      }
+    },
+    "grader": {
+      "score": 24,
+      "total": 29
+    }
+  },
+  {
+    "bieg": "qwen-nanocoder_r3",
+    "source_run": "k3-r3-nanocoder_qwen3.8-27b_bare_nanocoder",
+    "metrics": {
+      "model": "qwen/qwen3.8-27b",
+      "variant": "bare",
+      "harness": "nanocoder",
+      "seconds": 3151.81,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "html_lines": 879,
+      "model_reloaded": true,
+      "tokens_per_second": null,
+      "usage_proxy": {
+        "prompt_tokens": 2903980,
+        "completion_tokens": 92378,
+        "reasoning_tokens": 67307,
+        "gen_tok_s": 33.0
+      }
+    },
+    "grader": {
+      "score": 26,
+      "total": 29
+    }
+  }
+]

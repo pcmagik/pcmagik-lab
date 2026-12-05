@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 import shutil
-from build_site import ROOT, build, load
+from build_site import ROOT, build, defect_episode, load
 
 
 def package(destination):
@@ -22,6 +22,8 @@ def package(destination):
                 files.add(rules)
             if r.get('checks'):
                 files.add(r['checks']['plik'])
+            if defect_episode(ep):
+                files.add(r['wynik']['plik'])
             if r.get('strona') and not r.get('zrzut_390'):
                 mobile = str(Path(r['strona']).with_name('screenshot-390.png'))
                 if (ROOT/mobile).is_file():

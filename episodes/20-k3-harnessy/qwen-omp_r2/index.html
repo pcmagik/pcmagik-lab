@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>Pixel Art Editor</title>
+<style>
+  :root {
+    --bg: #f2f4f7;
+    --panel: #ffffff;
+    --ink: #1c2128;
+    --muted: #68707c;
+    --line: #dfe3e8;
+    --accent: #29adff;
+    --accent-deep: #0b6db3;
+    --accent-soft: #e8f4ff;
+    --danger: #d9373e;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  /* ---------- header / footer ---------- */
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 13px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { margin: 0; font-size: 17px; }
+  header .sub { color: var(--muted); font-size: 12.5px; }
+
+  footer {
+    margin-top: auto;
+    padding: 10px 20px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+  }
+  kbd {
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: #eef1f4;
+    font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink);
+  }
+
+  /* ---------- layout ---------- */
+  main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    padding: 18px;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  }
+  .board-panel {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .side-panel {
+    width: 272px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .section h2 {
+    margin: 0 0 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------- board ---------- */
+  #board-canvas {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: crosshair;
+    user-select: none;
+    touch-action: none;
+    /* keep hard edges even if the browser scales the canvas bitmap */
+    image-rendering: pixelated;
+  }
+  .board-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .seg-btn {
+    padding: 6px 12px;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: #fff;
+    font-size: 12.5px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .seg-btn:last-child { border-right: 0; }
+  .seg-btn:hover { background: #f4f7fa; }
+  .seg-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+  label.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* ---------- tools ---------- */
+  .tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tool {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 9px 6px 7px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .tool svg { width: 18px; height: 18px; }
+  .tool:hover { border-color: #b9c2cd; }
+  .tool.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  /* ---------- color ---------- */
+  .color-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+  }
+  input[type="color"] {
+    width: 46px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .chip {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+  }
+  .color-row code {
+    font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted);
+  }
+  .palette, .recent {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+  }
+  .swatch {
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .swatch:hover { transform: translateY(-1px); }
+  .swatch.active { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .recent-empty {
+    grid-column: 1 / -1;
+    padding: 4px 0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* ---------- buttons ---------- */
+  .btn-row { display: flex; gap: 8px; }
+  .btn-col { display: flex; flex-direction: column; gap: 8px; }
+  .btn {
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .btn-row .btn { flex: 1; }
+  .btn:hover { background: #f4f7fa; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn:disabled:hover { background: #fff; }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn.primary:hover { background: #1e9be8; }
+  .btn.danger { color: var(--danger); border-color: #eec4c6; }
+  .btn.danger:hover { background: #fff2f2; }
+
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Pixel Art Editor</h1>
+  <span class="sub">draw, fill, pick &mdash; everything saved locally</span>
+</header>
+
+<main>
+  <!-- ============ board ============ -->
+  <section class="panel board-panel" aria-label="Canvas">
+    <canvas id="board-canvas" width="512" height="512" aria-label="Drawing canvas"></canvas>
+    <div class="board-controls">
+      <div class="seg" role="group" aria-label="Canvas size">
+        <button type="button" class="seg-btn active" data-size="16">16&times;16</button>
+        <button type="button" class="seg-btn" data-size="32">32&times;32</button>
+        <button type="button" class="seg-btn" data-size="64">64&times;64</button>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="grid-toggle" checked />
+        Show grid
+      </label>
+    </div>
+  </section>
+
+  <!-- ============ side panel ============ -->
+  <aside class="panel side-panel" aria-label="Tools and options">
+
+    <section class="section">
+      <h2>Tools</h2>
+      <div class="tools" role="group" aria-label="Tools">
+        <button type="button" class="tool active" data-tool="pencil" title="Pencil (P)" aria-pressed="true">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M11.9 1.6a1.4 1.4 0 0 1 2 0l.5.5a1.4 1.4 0 0 1 0 2L6.4 11.5 3.2 12.7l1.2-3.2L11.9 1.6Z"/></svg>
+          <span>Pencil</span>
+        </button>
+        <button type="button" class="tool" data-tool="eraser" title="Eraser (E)" aria-pressed="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.6 2.6 13.4 6.4 7.4 12.4 3.6 8.6 9.6 2.6Z"/>
+            <path d="M6.6 5.6l3.8 3.8"/>
+            <path d="M2.5 14h11"/>
+          </svg>
+          <span>Eraser</span>
+        </button>
+        <button type="button" class="tool" data-tool="fill" title="Fill (F)" aria-pressed="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5.9 3.2 12.8 10.1 8.9 14 2 7.1 5.9 3.2Z"/>
+            <path d="M9.6 1.8l4.6 4.6"/>
+            <path d="M13.2 11.6c.9 1.2 1.3 2.1.8 2.6-.5.5-1.4.1-2.3-1.1"/>
+          </svg>
+          <span>Fill</span>
+        </button>
+        <button type="button" class="tool" data-tool="eyedropper" title="Eyedropper (I)" aria-pressed="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.8 3.4 12.6 6.2 14.4 3.2 11.6 .4 9.8 3.4Z"/>
+            <path d="M8.9 4.3 11.7 7.1 5.2 13.6 2.4 12.8 3.2 10 8.9 4.3Z"/>
+          </svg>
+          <span>Pick</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Color</h2>
+      <div class="color-row">
+        <input type="color" id="color-picker" value="#1d2b53" aria-label="Custom color" />
+        <span class="chip" id="color-chip" style="background:#1d2b53" aria-hidden="true"></span>
+        <code id="color-hex">#1d2b53</code>
+      </div>
+      <div class="palette" id="palette" aria-label="Color palette"></div>
+    </section>
+
+    <section class="section">
+      <h2>Recent</h2>
+      <div class="recent" id="recent" aria-label="Recently used colors"></div>
+    </section>
+
+    <section class="section">
+      <h2>History</h2>
+      <div class="btn-row">
+        <button type="button" class="btn" id="undo-btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button type="button" class="btn" id="redo-btn" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>File</h2>
+      <div class="btn-col">
+        <button type="button" class="btn primary" id="download-btn">Download PNG</button>
+        <button type="button" class="btn danger" id="clear-btn">Clear</button>
+      </div>
+    </section>
+
+  </aside>
+</main>
+
+<footer>
+  <kbd>P</kbd> pencil &middot; <kbd>E</kbd> eraser &middot; <kbd>F</kbd> fill &middot; <kbd>I</kbd> pick &middot;
+  <kbd>G</kbd> grid &middot; <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo &middot; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo
+</footer>
+
+<script>
+'use strict';
+
+/* ============================================================
+ * Pixel Art Editor — vanilla JS, no dependencies.
+ *
+ * Model
+ *   - `pixels`: flat array, length size*size, row-major order.
+ *     Each entry is a lowercase "#rrggbb" string or null
+ *     (transparent).
+ *   - `past` / `future`: undo/redo stacks of snapshots
+ *     ({size, pixels}). A snapshot is captured *before* a
+ *     mutation, so one drag stroke = one undo step.
+ *
+ * Rendering
+ *   - `pixelLayer`: offscreen canvas at native grid resolution
+ *     holding only painted pixels (transparent elsewhere). It is
+ *     the clean source for PNG export, so the checkerboard never
+ *     leaks into the file.
+ *   - Display canvas: checkerboard (where transparent), the
+ *     pixel layer upscaled at an *integer* scale with
+ *     nearest-neighbor filtering, and optional 1px grid lines.
+ *     Integer geometry + nearest-neighbor = hard pixel edges,
+ *     no anti-aliasing at any grid size.
+ * ============================================================ */
+
+/* ----------------------------- constants ----------------------------- */
+
+const SIZES = [16, 32, 64];
+const TOOLS = ['pencil', 'eraser', 'fill', 'eyedropper'];
+const DISPLAY_PX = 512;            // board canvas is always 512 CSS px
+const EXPORT_SCALE = 10;           // 1 grid pixel -> 10x10 PNG pixels
+const MAX_HISTORY = 100;           // spec requires at least 20 steps
+const RECENT_MAX = 8;
+const STORAGE_KEY = 'pixel-art-editor:v1';
+
+const CHECKER_LIGHT = '#ffffff';  // light checkerboard for transparency
+const CHECKER_DARK = '#e4e8ee';
+const GRID_COLOR = 'rgba(28, 33, 40, 0.14)'; // subtle grid lines
+
+/* 16 classic pixel-art colors (PICO-8 palette). */
+const PALETTE = [
+  '#000000', '#1d2b53', '#7e2553', '#008751',
+  '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8',
+  '#ff004d', '#ffa300', '#ffec27', '#00e436',
+  '#29adff', '#83769c', '#ff77a8', '#ffccaa',
+];
+
+/* ------------------------------- state ------------------------------- */
+
+let size = 16;
+let pixels = new Array(size * size).fill(null);
+let tool = 'pencil';
+let color = '#1d2b53';
+let showGrid = true;
+let recent = [];
+
+const past = [];      // undo stack
+const future = [];    // redo stack
+
+let painting = false;  // true while a pencil/eraser stroke is in flight
+let lastCell = null;   // last cell painted in the current stroke
+
+/* ------------------------------- DOM refs ------------------------------- */
+
+const canvas = document.getElementById('board-canvas');
+const ctx = canvas.getContext('2d');
+const pixelLayer = document.createElement('canvas');
+const pctx = pixelLayer.getContext('2d');
+
+const picker = document.getElementById('color-picker');
+const chip = document.getElementById('color-chip');
+const hexEl = document.getElementById('color-hex');
+const paletteEl = document.getElementById('palette');
+const recentEl = document.getElementById('recent');
+const gridToggle = document.getElementById('grid-toggle');
+const undoBtn = document.getElementById('undo-btn');
+const redoBtn = document.getElementById('redo-btn');
+const toolButtons = Array.from(document.querySelectorAll('.tool'));
+const sizeButtons = Array.from(document.querySelectorAll('.seg-btn'));
+
+let checkerPattern = null;
+
+/* ---------------------------- small helpers ---------------------------- */
+
+const hexRe = /^#[0-9a-f]{6}$/;
+const norm = (c) => String(c).toLowerCase();
+
+/** Pixel scale for the current grid size (always an integer: 32/16/8). */
+function scale() {
+  return Math.floor(DISPLAY_PX / size);
+}
+
+/** Map a pointer event to a grid cell, or null if outside the board. */
+function cellFromEvent(e) {
+  const r = canvas.getBoundingClientRect();
+  const s = scale();
+  const x = Math.floor((e.clientX - r.left) / s);
+  const y = Math.floor((e.clientY - r.top) / s);
+  return (x >= 0 && y >= 0 && x < size && y < size) ? { x, y } : null;
+}
+
+/* ------------------------------ rendering ------------------------------ */
+
+/** Size the display canvas and rebuild the checkerboard tile. */
+function layoutBoard() {
+  const px = scale() * size;
+  canvas.width = px;
+  canvas.height = px;
+  canvas.style.width = px + 'px';
+  canvas.style.height = px + 'px';
+  buildCheckerPattern();
+}
+
+/**
+ * 2x2 checkerboard tile at display scale (built once per grid size),
+ * so a transparent cell shows as a light checker square.
+ */
+function buildCheckerPattern() {
+  const s = scale();
+  const tile = document.createElement('canvas');
+  tile.width = s * 2;
+  tile.height = s * 2;
+  const c = tile.getContext('2d');
+  c.fillStyle = CHECKER_LIGHT;
+  c.fillRect(0, 0, s * 2, s * 2);
+  c.fillStyle = CHECKER_DARK;
+  c.fillRect(s, 0, s, s);
+  c.fillRect(0, s, s, s);
+  checkerPattern = ctx.createPattern(tile, 'repeat');
+}
+
+/** Redraw the board: checkerboard -> pixels -> grid lines. */
+function render() {
+  const s = scale();
+  const w = s * size;
+
+  /* 1) Clean pixel layer at native resolution (the export source).
+        Assigning width/height also clears the layer. */
+  pixelLayer.width = size;
+  pixelLayer.height = size;
+  for (let i = 0; i < pixels.length; i++) {
+    const c = pixels[i];
+    if (c === null) continue;
+    pctx.fillStyle = c;
+    pctx.fillRect(i % size, (i / size) | 0, 1, 1);
+  }
+
+  /* 2) Board. All coordinates are integers and nearest-neighbor
+        scaling keeps pixel edges hard (no anti-aliasing). */
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = checkerPattern;
+  ctx.fillRect(0, 0, w, w);
+  ctx.drawImage(pixelLayer, 0, 0, w, w);
+
+  if (showGrid) {
+    ctx.fillStyle = GRID_COLOR;
+    for (let i = 1; i < size; i++) {
+      ctx.fillRect(i * s, 0, 1, w);   // vertical line
+      ctx.fillRect(0, i * s, w, 1);   // horizontal line
+    }
+  }
+}
+
+/* ----------------------------- undo / redo ----------------------------- */
+
+function snapshot() {
+  return { size, pixels: pixels.slice() };
+}
+
+/**
+ * Push the current state onto the undo stack. Called right before a
+ * mutation, so Undo restores the state the user saw when they started.
+ * A new action also discards the redo branch.
+ */
+function remember() {
+  past.push(snapshot());
+  if (past.length > MAX_HISTORY) past.shift();
+  future.length = 0;
+  updateHistoryButtons();
+}
+
+function restore(state) {
+  size = state.size;
+  pixels = state.pixels.slice();
+  layoutBoard();
+  render();
+}
+
+function undo() {
+  if (past.length === 0) return;
+  future.push(snapshot());
+  restore(past.pop());
+  updateHistoryButtons();
+  save();
+}
+
+function redo() {
+  if (future.length === 0) return;
+  past.push(snapshot());
+  restore(future.pop());
+  updateHistoryButtons();
+  save();
+}
+
+function updateHistoryButtons() {
+  undoBtn.disabled = past.length === 0;
+  redoBtn.disabled = future.length === 0;
+}
+
+/* ---------------------------- persistence ---------------------------- */
+
+/** Auto-save the whole document to localStorage (best effort). */
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      v: 1,
+      size,
+      pixels,
+      color,
+      recent,
+      tool,
+      showGrid,
+    }));
+  } catch {
+    /* storage unavailable or full — the editor still works in memory */
+  }
+}
+
+/** Restore a previous session. Silently ignores invalid data. */
+function load() {
+  let data;
+  try {
+    data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return;
+  }
+  if (!data || !SIZES.includes(data.size)) return;
+  if (!Array.isArray(data.pixels) || data.pixels.length !== data.size * data.size) return;
+  for (const p of data.pixels) {
+    if (p !== null && !hexRe.test(p)) return;
+  }
+  size = data.size;
+  pixels = data.pixels;
+  if (typeof data.color === 'string' && hexRe.test(data.color)) color = norm(data.color);
+  if (TOOLS.includes(data.tool)) tool = data.tool;
+  showGrid = data.showGrid !== false;
+  if (Array.isArray(data.recent)) {
+    recent = data.recent
+      .filter((c) => typeof c === 'string' && hexRe.test(c))
+      .slice(0, RECENT_MAX);
+  }
+}
+
+/* ----------------------------- color & tools ----------------------------- */
+
+function setColor(c) {
+  color = norm(c);
+  picker.value = color;
+  chip.style.background = color;
+  hexEl.textContent = color;
+  highlightSwatches();
+  save();
+}
+
+function setTool(t) {
+  tool = t;
+  for (const b of toolButtons) {
+    const on = b.dataset.tool === t;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  }
+  save();
+}
+
+/** Move a color to the front of the "recent" strip (max 8, deduped). */
+function pushRecent(c) {
+  const n = norm(c);
+  recent = [n, ...recent.filter((x) => x !== n)].slice(0, RECENT_MAX);
+  renderRecent();
+  save();
+}
+
+function highlightSwatches() {
+  for (const el of document.querySelectorAll('.swatch')) {
+    el.classList.toggle('active', el.dataset.color === color);
+  }
+}
+
+function makeSwatch(c) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'swatch';
+  b.dataset.color = c;
+  b.style.background = c;
+  b.title = c;
+  b.setAttribute('aria-label', 'Use color ' + c);
+  b.addEventListener('click', () => setColor(c));
+  return b;
+}
+
+function renderPalette() {
+  paletteEl.innerHTML = '';
+  for (const c of PALETTE) paletteEl.appendChild(makeSwatch(c));
+  highlightSwatches();
+}
+
+function renderRecent() {
+  recentEl.innerHTML = '';
+  if (recent.length === 0) {
+    const d = document.createElement('div');
+    d.className = 'recent-empty';
+    d.textContent = 'Colors you use will appear here.';
+    recentEl.appendChild(d);
+    return;
+  }
+  for (const c of recent) recentEl.appendChild(makeSwatch(c));
+  highlightSwatches();
+}
+
+/* ------------------------------- drawing ------------------------------- */
+
+/**
+ * Paint every cell on the line a->b (Bresenham) so a fast drag never
+ * leaves gaps between mousemove events.
+ */
+function paintLine(a, b, value) {
+  const dx = Math.abs(b.x - a.x);
+  const dy = Math.abs(b.y - a.y);
+  const sx = a.x < b.x ? 1 : -1;
+  const sy = a.y < b.y ? 1 : -1;
+  let err = dx - dy;
+  let x = a.x;
+  let y = a.y;
+  for (;;) {
+    pixels[y * size + x] = value;
+    if (x === b.x && y === b.y) break;
+    const e2 = err * 2;
+    if (e2 > -dy) { err -= dy; x += sx; }
+    if (e2 < dx) { err += dx; y += sy; }
+  }
+}
+
+/**
+ * Iterative BFS flood fill (4-connected). A plain array is the frontier
+ * and a Uint8Array is the visited set, so even a full 64x64 fill
+ * (4096 cells) runs without recursion. Returns true if anything changed.
+ */
+function floodFill(sx, sy, fill) {
+  const start = sy * size + sx;
+  const target = pixels[start];
+  if (target === fill) return false;
+
+  const n = size * size;
+  const seen = new Uint8Array(n);
+  const queue = [start];
+  seen[start] = 1;
+  let head = 0;
+
+  while (head < queue.length) {
+    const i = queue[head++];
+    const x = i % size;
+    const y = (i / size) | 0;
+    if (x > 0 && !seen[i - 1] && pixels[i - 1] === target) { seen[i - 1] = 1; queue.push(i - 1); }
+    if (x < size - 1 && !seen[i + 1] && pixels[i + 1] === target) { seen[i + 1] = 1; queue.push(i + 1); }
+    if (y > 0 && !seen[i - size] && pixels[i - size] === target) { seen[i - size] = 1; queue.push(i - size); }
+    if (y < size - 1 && !seen[i + size] && pixels[i + size] === target) { seen[i + size] = 1; queue.push(i + size); }
+  }
+
+  for (const i of queue) pixels[i] = fill;
+  return true;
+}
+
+/* --------------------------- pointer handling --------------------------- */
+
+function onPointerDown(e) {
+  if (e.button !== 0) return;      // left button only
+  e.preventDefault();
+  const cell = cellFromEvent(e);
+  if (!cell) return;
+  canvas.setPointerCapture(e.pointerId);
+
+  const idx = cell.y * size + cell.x;
+
+  if (tool === 'eyedropper') {
+    const picked = pixels[idx];
+    if (picked !== null) setColor(picked);
+    return;
+  }
+
+  if (tool === 'fill') {
+    if (pixels[idx] !== color) {   // would actually change something
+      remember();                 // ... so it counts as one undo step
+      floodFill(cell.x, cell.y, color);
+      pushRecent(color);
+      render();
+      save();
+    }
+    return;
+  }
+
+  /* pencil / eraser — one drag stroke is one undo step: the snapshot
+     is taken exactly once, here, before the first pixel is painted. */
+  remember();
+  painting = true;
+  lastCell = cell;
+  const value = tool === 'eraser' ? null : color;
+  paintLine(cell, cell, value);
+  if (tool === 'pencil') pushRecent(color);
+  render();
+}
+
+function onPointerMove(e) {
+  if (!painting) return;
+  const cell = cellFromEvent(e);
+  if (!cell) return;
+  paintLine(lastCell, cell, tool === 'eraser' ? null : color);
+  lastCell = cell;
+  render();
+}
+
+function endStroke() {
+  if (!painting) return;
+  painting = false;
+  lastCell = null;
+  save();
+}
+
+/* ------------------------------ keyboard ------------------------------ */
+
+function onKey(e) {
+  const mod = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+
+  if (mod && key === 'z') {
+    e.preventDefault();
+    if (e.shiftKey) redo(); else undo();
+    return;
+  }
+  if (mod && key === 'y') {        // common redo alternative
+    e.preventDefault();
+    redo();
+    return;
+  }
+  if (mod) return;
+
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'color'))) return;
+
+  switch (key) {
+    case 'p': setTool('pencil'); break;
+    case 'e': setTool('eraser'); break;
+    case 'f': setTool('fill'); break;
+    case 'i': setTool('eyedropper'); break;
+    case 'g':
+      gridToggle.checked = !gridToggle.checked;
+      onGridToggle();
+      break;
+  }
+}
+
+/* ------------------------- board-level actions ------------------------- */
+
+function onGridToggle() {
+  showGrid = gridToggle.checked;
+  render();
+  save();
+}
+
+function onSizeClick(n) {
+  if (n === size) return;
+  const ok = window.confirm('Switch the canvas to ' + n + '\u00d7' + n + '? The current drawing will be cleared.');
+  if (!ok) return;
+  remember();
+  size = n;
+  pixels = new Array(n * n).fill(null);
+  for (const b of sizeButtons) b.classList.toggle('active', Number(b.dataset.size) === n);
+  layoutBoard();
+  render();
+  save();
+}
+
+function clearCanvas() {
+  const ok = window.confirm('Clear the entire canvas? (You can still undo with Ctrl+Z.)');
+  if (!ok) return;
+  remember();
+  pixels = new Array(size * size).fill(null);
+  render();
+  save();
+}
+
+/** Export at EXPORT_SCALE (each pixel becomes a 10x10 block), keeping transparency. */
+function downloadPNG() {
+  const w = size * EXPORT_SCALE;
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = w;
+  const o = out.getContext('2d');
+  o.imageSmoothingEnabled = false;
+  o.drawImage(pixelLayer, 0, 0, w, w);
+
+  out.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'pixel-art-' + size + 'x' + size + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, 'image/png');
+}
+
+/* --------------------------------- init --------------------------------- */
+
+function init() {
+  load();
+
+  /* sync controls with (possibly restored) state */
+  picker.value = color;
+  chip.style.background = color;
+  hexEl.textContent = color;
+  gridToggle.checked = showGrid;
+  for (const b of sizeButtons) b.classList.toggle('active', Number(b.dataset.size) === size);
+
+  layoutBoard();
+  render();
+  renderPalette();
+  renderRecent();
+  setTool(tool);
+  updateHistoryButtons();
+
+  /* board input */
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+  window.addEventListener('pointerup', endStroke); // catch releases outside the canvas
+
+  /* keyboard */
+  window.addEventListener('keydown', onKey);
+
+  /* controls */
+  gridToggle.addEventListener('change', onGridToggle);
+  for (const b of sizeButtons) b.addEventListener('click', () => onSizeClick(Number(b.dataset.size)));
+  undoBtn.addEventListener('click', undo);
+  redoBtn.addEventListener('click', redo);
+  document.getElementById('download-btn').addEventListener('click', downloadPNG);
+  document.getElementById('clear-btn').addEventListener('click', clearCanvas);
+  picker.addEventListener('input', () => setColor(picker.value));
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pixel Art Editor</title>
+<style>
+  :root { --bg:#1e1e1e; --panel:#2a2a2a; --text:#e8e8e8; --accent:#4a90e2; --muted:#888; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,Segoe UI,Roboto,Helvetica,Arial; display:flex;flex-direction:column;height:100vh}
+  header{padding:8px 12px;background:#222;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:16px;margin:0 8px 0 0}
+  main{flex:1;display:flex;gap:12px;padding:12px;min-height:0}
+  .toolbar{background:var(--panel);padding:10px;border-radius:8px;display:flex;flex-direction:column;gap:10px;width:220px}
+  .section{border-top:1px solid #3a3a3a;padding-top:8px}
+  .section:first-child{border-top:none;padding-top:0}
+  .label{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .btn{appearance:none;background:#333;color:var(--text);border:1px solid #444;padding:6px 10px;border-radius:6px;cursor:pointer}
+  .btn:hover{background:#3a3a3a}
+  .btn.active{outline:2px solid var(--accent)}
+  .tools{display:flex;gap:6px}
+  .tool{width:36px;height:36px;background:#333;border:1px solid #444;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .tool.active{background:var(--accent);border-color:var(--accent)}
+  .tool svg{width:18px;height:18px;fill:currentColor}
+  .size-group{display:flex;gap:6px}
+  .size{flex:1;padding:4px 0;border:1px solid #444;border-radius:6px;background:#333;cursor:pointer;text-align:center}
+  .size.active{background:var(--accent);border-color:var(--accent)}
+  .colors{display:flex;flex-wrap:wrap;gap:4px}
+  .swatch{width:22px;height:22px;border-radius:4px;border:1px solid #444;cursor:pointer}
+  .swatch.active{outline:2px solid var(--accent)}
+  .recent{display:flex;gap:4px;flex-wrap:wrap}
+  .recent .swatch{width:20px;height:20px}
+  .canvas-wrap{flex:1;display:flex;align-items:center;justify-content:center;background:#111;border-radius:8px;position:relative;overflow:auto}
+  canvas{background:#fff;image-rendering:pixelated;image-rendering:crisp-edges}
+  .checker{background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%,#ccc),linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%,#ccc);background-size:16px 16px;background-position:0 0,8px 8px}
+  .grid-overlay{position:absolute;pointer-events:none}
+  footer{padding:6px 12px;background:#222;font-size:12px;color:var(--muted);display:flex;gap:12px;align-items:center}
+  .row{display:flex;gap:6px;align-items:center}
+  input[type="color"]{width:36px;height:28px;border:none;background:none}
+  .kbd{background:#333;border:1px solid #444;border-bottom-width:2px;border-radius:3px;padding:1px 4px;font-family:monospace;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pixel Art Editor</h1>
+  <div class="row">
+    <span class="label">Size</span>
+    <div class="size-group" id="sizes"></div>
+  </div>
+  <label class="row"><input type="checkbox" id="gridToggle" checked> Grid</label>
+</header>
+<main>
+  <div class="toolbar">
+    <div class="section">
+      <div class="label">Tools</div>
+      <div class="tools" id="tools"></div>
+    </div>
+    <div class="section">
+      <div class="label">Color</div>
+      <div class="row"><input type="color" id="colorPicker" value="#000000"><span id="colorHex">#000000</span></div>
+      <div class="colors" id="presetColors"></div>
+      <div class="label" style="margin-top:6px">Recent</div>
+      <div class="recent" id="recentColors"></div>
+    </div>
+    <div class="section">
+      <button class="btn" id="undoBtn">Undo <span class="kbd">⌘Z</span></button>
+      <button class="btn" id="redoBtn">Redo <span class="kbd">⇧⌘Z</span></button>
+      <button class="btn" id="clearBtn">Clear</button>
+      <button class="btn" id="downloadBtn">Download PNG</button>
+    </div>
+  </div>
+  <div class="canvas-wrap" id="canvasWrap">
+    <div id="checker" class="checker"></div>
+    <canvas id="canvas" width="512" height="512"></canvas>
+  </div>
+</main>
+<footer>
+  <span id="status">16×16</span>
+  <span>•</span>
+  <span>Auto-save to localStorage</span>
+</footer>
+<script>
+(() => {
+  // Config
+  const SIZES = [16, 32, 64];
+  const SCALE = 10; // export scale
+  const PRESETS = ['#000000','#ffffff','#ff0000','#00ff00','#0000ff','#ffff00','#ff00ff','#00ffff','#888888','#444444','#a52a2a','#006400','#00008b','#8b008b','#ff8c00','#008080'];
+  const STORAGE_KEY = 'pixel-art-editor-v1';
+
+  // Elements
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const canvasWrap = document.getElementById('canvasWrap');
+  const sizesEl = document.getElementById('sizes');
+  const toolsEl = document.getElementById('tools');
+  const gridToggle = document.getElementById('gridToggle');
+  const colorPicker = document.getElementById('colorPicker');
+  const colorHex = document.getElementById('colorHex');
+  const presetColors = document.getElementById('presetColors');
+  const recentColors = document.getElementById('recentColors');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const statusEl = document.getElementById('status');
+  const checker = document.getElementById('checker');
+
+  // State
+  let gridSize = 16;
+  let cellSize = 0; // px per cell in view
+  let pixels = []; // 2D array of rgba string or null for transparent
+  let currentColor = '#000000';
+  let currentTool = 'pencil';
+  let gridVisible = true;
+  let isDrawing = false;
+  let lastPos = null;
+  let dragStroke = false;
+
+  // History
+  const history = [];
+  const redoStack = [];
+  const HISTORY_LIMIT = 50;
+  let historyPointer = -1;
+
+  // Init UI
+  SIZES.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'size';
+    el.textContent = s + '×' + s;
+    el.dataset.size = s;
+    el.addEventListener('click', () => setGridSize(parseInt(s)));
+    sizesEl.appendChild(el);
+  });
+  const toolDefs = [
+    {id:'pencil', name:'Pencil', svg:'<path d="M3 21l18-18-4-4-18 18z"/>'},
+    {id:'eraser', name:'Eraser', svg:'<rect x="2" y="2" width="20" height="20" rx="2"/>'},
+    {id:'fill', name:'Fill', svg:'<path d="M2 14l6-6 4 4 8-8 4 4-12 12z"/>'},
+    {id:'eyedropper', name:'Eyedropper', svg:'<path d="M2 22l12-12 4 4-12 12zM14 6l-4-4"/>'},
+  ];
+  toolDefs.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'tool';
+    el.title = t.name;
+    el.dataset.tool = t.id;
+    el.innerHTML = '<svg viewBox="0 0 24 24">'+t.svg+'</svg>';
+    el.addEventListener('click', () => setTool(t.id));
+    toolsEl.appendChild(el);
+  });
+
+  PRESETS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'swatch';
+    el.style.background = c;
+    el.dataset.color = c;
+    el.addEventListener('click', () => setColor(c));
+    presetColors.appendChild(el);
+  });
+
+  // Init
+  function init() {
+    setGridSize(16, false);
+    setTool('pencil');
+    setColor('#000000');
+    gridToggle.checked = true;
+    gridVisible = true;
+    updateGridOverlay();
+    loadFromStorage();
+    if (!pixels.length) createEmptyGrid();
+    render();
+    updateUI();
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+  }
+
+  function resizeCanvas() {
+    const wrapRect = canvasWrap.getBoundingClientRect();
+    const maxSize = Math.min(wrapRect.width - 40, wrapRect.height - 40, 800);
+    cellSize = Math.floor(maxSize / gridSize);
+    if (cellSize < 4) cellSize = 4;
+    canvas.style.width = (gridSize * cellSize) + 'px';
+    canvas.style.height = (gridSize * cellSize) + 'px';
+    render();
+  }
+
+  function createEmptyGrid() {
+    pixels = Array.from({length:gridSize}, () => Array(gridSize).fill(null));
+  }
+
+  function setGridSize(size, confirmFirst=true) {
+    if (size === gridSize && !confirmFirst) { resizeCanvas(); return; }
+    if (confirmFirst && size !== gridSize) {
+      if (!confirm('Changing size will clear the drawing. Continue?')) return;
+    }
+    gridSize = size;
+    document.querySelectorAll('.size').forEach(el => el.classList.toggle('active', parseInt(el.dataset.size)===size));
+    statusEl.textContent = size+'×'+size;
+    createEmptyGrid();
+    saveHistory();
+    resizeCanvas();
+    updateUI();
+    autosave();
+  }
+
+  function setTool(tool) {
+    currentTool = tool;
+    document.querySelectorAll('.tool').forEach(el => el.classList.toggle('active', el.dataset.tool===tool));
+  }
+
+  function setColor(hex) {
+    currentColor = hex;
+    colorPicker.value = hex;
+    colorHex.textContent = hex;
+    document.querySelectorAll('#presetColors .swatch').forEach(el => el.classList.toggle('active', el.dataset.color===hex));
+    addRecent(hex);
+  }
+
+  function addRecent(hex) {
+    // remove existing
+    const arr = Array.from(recentColors.children).map(e => e.dataset.color);
+    const idx = arr.indexOf(hex);
+    if (idx !== -1) arr.splice(idx,1);
+    arr.unshift(hex);
+    const recent = arr.slice(0,8);
+    recentColors.innerHTML = '';
+    recent.forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'swatch';
+      el.style.background = c;
+      el.dataset.color = c;
+      el.title = c;
+      el.addEventListener('click', () => setColor(c));
+      recentColors.appendChild(el);
+    });
+    // persist recents
+    try { localStorage.setItem(STORAGE_KEY+'-recent', JSON.stringify(recent)); } catch {}
+  }
+
+  function loadRecents() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY+'-recent');
+      if (raw) {
+        const recent = JSON.parse(raw);
+        recentColors.innerHTML = '';
+        recent.forEach(c => {
+          const el = document.createElement('div');
+          el.className = 'swatch';
+          el.style.background = c;
+          el.dataset.color = c;
+          el.title = c;
+          el.addEventListener('click', () => setColor(c));
+          recentColors.appendChild(el);
+        });
+      }
+    } catch {}
+  }
+
+  // Rendering
+  function render() {
+    ctx.save();
+    // clear
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // draw pixels
+    for (let y=0; y<gridSize; y++) {
+      for (let x=0; x<gridSize; x++) {
+        const col = pixels[y][x];
+        if (col) {
+          ctx.fillStyle = col;
+          ctx.fillRect(x*cellSize, y*cellSize, cellSize, cellSize);
+        }
+      }
+    }
+    // grid overlay
+    if (gridVisible) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+      ctx.lineWidth = 1;
+      for (let i=0;i<=gridSize;i++) {
+        ctx.beginPath();
+        ctx.moveTo(i*cellSize + 0.5, 0);
+        ctx.lineTo(i*cellSize + 0.5, gridSize*cellSize);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i*cellSize + 0.5);
+        ctx.lineTo(gridSize*cellSize, i*cellSize + 0.5);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    // keep canvas pixel buffer crisp
+    canvas.width = gridSize * cellSize;
+    canvas.height = gridSize * cellSize;
+    canvas.style.width = (gridSize * cellSize) + 'px';
+    canvas.style.height = (gridSize * cellSize) + 'px';
+  }
+
+  function updateGridOverlay() {
+    gridVisible = gridToggle.checked;
+    render();
+  }
+
+  // Pixel helpers
+  function getCellFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor((e.clientX - rect.left) / cellSize);
+    const y = Math.floor((e.clientY - rect.top) / cellSize);
+    if (x < 0 || y < 0 || x >= gridSize || y >= gridSize) return null;
+    return {x,y};
+  }
+
+  function paintPixel(x,y) {
+    if (x<0||y<0||x>=gridSize||y>=gridSize) return;
+    if (currentTool === 'eraser') {
+      pixels[y][x] = null;
+    } else if (currentTool === 'pencil') {
+      pixels[y][x] = currentColor;
+    } else if (currentTool === 'eyedropper') {
+      const col = pixels[y][x];
+      if (col) setColor(col);
+    }
+  }
+
+  function floodFill(startX,startY) {
+    const target = pixels[startY][startX];
+    const fillColor = currentColor;
+    if (!target && !fillColor) return; // both transparent
+    if (target === fillColor) return;
+    // BFS using queue to avoid stack overflow
+    const queue = [[startX,startY]];
+    const visited = new Set();
+    const key = (x,y)=>x+','+y;
+    visited.add(key(startX,startY));
+    let changed = false;
+    while (queue.length) {
+      const [x,y] = queue.shift();
+      if (x<0||y<0||x>=gridSize||y>=gridSize) continue;
+      if (pixels[y][x] !== target) continue;
+      pixels[y][x] = fillColor;
+      changed = true;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy]) => {
+        const nx = x+dx, ny = y+dy;
+        if (nx>=0&&ny>=0&&nx<gridSize&&ny<gridSize && !visited.has(key(nx,ny))) {
+          if (pixels[ny][nx] === target) {
+            visited.add(key(nx,ny));
+            queue.push([nx,ny]);
+          }
+        }
+      });
+    }
+    if (changed) {
+      render();
+      autosave();
+    }
+  }
+
+  // Drawing interaction
+  function startDraw(e) {
+    const cell = getCellFromEvent(e);
+    if (!cell) return;
+    isDrawing = true;
+    lastPos = cell;
+    dragStroke = false;
+    if (currentTool === 'fill') {
+      floodFill(cell.x, cell.y);
+      saveHistory();
+      return;
+    }
+    if (currentTool === 'eyedropper') {
+      paintPixel(cell.x, cell.y);
+      render();
+      return;
+    }
+    paintPixel(cell.x, cell.y);
+    render();
+    dragStroke = true;
+  }
+
+  function moveDraw(e) {
+    if (!isDrawing) return;
+    const cell = getCellFromEvent(e);
+    if (!cell) return;
+    if (cell.x === lastPos.x && cell.y === lastPos.y) return;
+    if (currentTool === 'fill' || currentTool === 'eyedropper') return;
+    // interpolate for smooth drag
+    const dx = cell.x - lastPos.x;
+    const dy = cell.y - lastPos.y;
+    const steps = Math.max(Math.abs(dx), Math.abs(dy));
+    for (let i=0;i<=steps;i++) {
+      const ix = lastPos.x + Math.round(dx * i/steps);
+      const iy = lastPos.y + Math.round(dy * i/steps);
+      paintPixel(ix, iy);
+    }
+    lastPos = cell;
+    render();
+  }
+
+  function endDraw() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    if (dragStroke) {
+      saveHistory();
+    }
+    dragStroke = false;
+    lastPos = null;
+  }
+
+  // History
+  function clonePixels() {
+    return pixels.map(row => row.slice());
+  }
+
+  function saveHistory() {
+    const snapshot = clonePixels();
+    // trim redo
+    redoStack.length = 0;
+    if (history.length >= HISTORY_LIMIT) history.shift();
+    history.push(snapshot);
+    historyPointer = history.length - 1;
+    updateUndoRedoUI();
+  }
+
+  function undo() {
+    if (history.length === 0) return;
+    if (historyPointer <= 0) return;
+    redoStack.push(clonePixels());
+    historyPointer--;
+    pixels = clonePixelsFromHistory(history[historyPointer]);
+    render();
+    updateUndoRedoUI();
+    autosave();
+  }
+
+  function redo() {
+    if (redoStack.length === 0) return;
+    historyPointer++;
+    pixels = clonePixelsFromHistory(redoStack.pop());
+    render();
+    updateUndoRedoUI();
+    autosave();
+  }
+
+  function clonePixelsFromHistory(snap) {
+    return snap.map(row => row.slice());
+  }
+
+  function updateUndoRedoUI() {
+    undoBtn.disabled = historyPointer <= 0;
+    redoBtn.disabled = redoStack.length === 0;
+  }
+
+  // Persistence
+  function autosave() {
+    try {
+      const data = {
+        size: gridSize,
+        pixels: pixels,
+        color: currentColor
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {}
+  }
+
+  function loadFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (data.size && data.pixels) {
+        if (confirm('Restore previous drawing?')) {
+          gridSize = data.size;
+          document.querySelectorAll('.size').forEach(el => el.classList.toggle('active', parseInt(el.dataset.size)===gridSize));
+          statusEl.textContent = gridSize+'×'+gridSize;
+          pixels = data.pixels;
+          if (data.color) setColor(data.color);
+          saveHistory();
+          resizeCanvas();
+          render();
+        }
+      }
+    } catch {}
+  }
+
+  // Export
+  function downloadPNG() {
+    const exportSize = gridSize * SCALE;
+    const out = document.createElement('canvas');
+    out.width = exportSize;
+    out.height = exportSize;
+    const octx = out.getContext('2d');
+    // draw checker for transparent? We'll just draw pixels with transparency
+    for (let y=0; y<gridSize; y++) {
+      for (let x=0; x<gridSize; x++) {
+        const col = pixels[y][x];
+        if (col) {
+          octx.fillStyle = col;
+          octx.fillRect(x*SCALE, y*SCALE, SCALE, SCALE);
+        }
+      }
+    }
+    const url = out.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pixel-art-${gridSize}x${gridSize}.png`;
+    a.click();
+  }
+
+  // UI updates
+  function updateUI() {
+    document.querySelectorAll('.size').forEach(el => el.classList.toggle('active', parseInt(el.dataset.size)===gridSize));
+    document.querySelectorAll('.tool').forEach(el => el.classList.toggle('active', el.dataset.tool===currentTool));
+  }
+
+  // Events
+  canvas.addEventListener('mousedown', startDraw);
+  window.addEventListener('mousemove', moveDraw);
+  window.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e.touches[0]); }, {passive:false});
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); moveDraw(e.touches[0]); }, {passive:false});
+  window.addEventListener('touchend', endDraw);
+
+  gridToggle.addEventListener('change', updateGridOverlay);
+  colorPicker.addEventListener('input', e => setColor(e.target.value));
+  undoBtn.addEventListener('click', undo);
+  redoBtn.addEventListener('click', redo);
+  clearBtn.addEventListener('click', () => {
+    if (confirm('Clear canvas?')) {
+      createEmptyGrid();
+      render();
+      saveHistory();
+      autosave();
+    }
+  });
+  downloadBtn.addEventListener('click', downloadPNG);
+
+  window.addEventListener('keydown', e => {
+    const meta = e.metaKey || e.ctrlKey;
+    if (meta && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) redo();
+      else undo();
+    }
+  });
+
+  // Init run
+  init();
+  loadRecents();
+})();
+</script>
+</body>
+</html>

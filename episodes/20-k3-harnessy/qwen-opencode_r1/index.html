@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pixel Art Editor</title>
+<style>
+  /* ============================================================
+     Base
+     ============================================================ */
+  :root {
+    --bg: #eef1f6;
+    --panel: #ffffff;
+    --border: #d8dee9;
+    --text: #1f2430;
+    --muted: #67718a;
+    --accent: #3b82f6;
+    --accent-soft: #e3edfd;
+    --danger: #e5484d;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  header {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 24px 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  header p  { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 24px 8px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ============================================================
+     Side panel
+     ============================================================ */
+  .panel {
+    flex: 0 0 auto;
+    width: 256px;
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .group h2 {
+    margin: 0 0 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Tool buttons (visible active state) */
+  .tool {
+    display: block;
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .tool:last-child { margin-bottom: 0; }
+  .tool:hover { border-color: var(--accent); }
+  .tool.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+
+  /* Color picker + swatches */
+  .color-row { display: flex; align-items: center; gap: 10px; }
+  input[type="color"] {
+    width: 46px;
+    height: 32px;
+    padding: 2px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .hex {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .sub-label {
+    margin: 14px 0 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .swatch {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .swatch:hover { transform: scale(1.08); }
+  .swatch.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .swatch.empty {
+    border: 1px dashed var(--border);
+    background: transparent;
+    cursor: default;
+  }
+  .swatch.empty:hover { transform: none; }
+
+  /* Canvas options */
+  .field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+  }
+  select {
+    font: inherit;
+    font-size: 13.5px;
+    padding: 5px 8px;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  label.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  /* Action buttons */
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row + .btn-row { margin-top: 8px; }
+  .btn {
+    flex: 1;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); background: #f6f9ff; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #2e6fe4; border-color: #2e6fe4; }
+  .btn.danger:hover { border-color: var(--danger); color: var(--danger); background: #fef1f1; }
+  .btn:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
+
+  /* ============================================================
+     Canvas stage
+     ============================================================ */
+  .stage {
+    flex: 0 1 auto;
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    display: block;
+    width: min(512px, calc(100vw - 120px));
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: crosshair;
+    touch-action: none;
+    image-rendering: pixelated;
+  }
+
+  footer {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 8px 24px 24px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Pixel Art Editor</h1>
+  <p>Draw on a grid, flood-fill, and export crisp pixel art.</p>
+</header>
+
+<main class="app">
+  <!-- ======================= Controls ======================= -->
+  <aside class="panel" aria-label="Editor controls">
+    <section class="group">
+      <h2>Tools</h2>
+      <button class="tool active" data-tool="pencil" type="button"
+              title="Paint pixels with the current color">Pencil</button>
+      <button class="tool" data-tool="eraser" type="button"
+              title="Erase pixels (make them transparent)">Eraser</button>
+      <button class="tool" data-tool="fill" type="button"
+              title="Flood-fill the connected area of the clicked pixel">Fill (bucket)</button>
+      <button class="tool" data-tool="eyedropper" type="button"
+              title="Pick the color of a pixel">Eyedropper</button>
+    </section>
+
+    <section class="group">
+      <h2>Color</h2>
+      <div class="color-row">
+        <input type="color" id="colorPicker" value="#000000" aria-label="Custom color" />
+        <span class="hex" id="hexLabel">#000000</span>
+      </div>
+      <div class="swatches" id="presetSwatches"></div>
+      <div class="sub-label">Recently used</div>
+      <div class="swatches" id="recentSwatches"></div>
+    </section>
+
+    <section class="group">
+      <h2>Canvas</h2>
+      <div class="field">
+        <label for="sizeSelect">Grid size</label>
+        <select id="sizeSelect">
+          <option value="16">16 &times; 16</option>
+          <option value="32">32 &times; 32</option>
+          <option value="64">64 &times; 64</option>
+        </select>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="gridToggle" checked />
+        Show grid overlay
+      </label>
+    </section>
+
+    <section class="group">
+      <h2>History &amp; File</h2>
+      <div class="btn-row">
+        <button class="btn" id="undoBtn" type="button" title="Ctrl/&#8984;+Z">Undo</button>
+        <button class="btn" id="redoBtn" type="button" title="Ctrl/&#8984;+Shift+Z">Redo</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn danger" id="clearBtn" type="button">Clear</button>
+        <button class="btn primary" id="downloadBtn" type="button">Download PNG</button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ======================= Drawing surface ======================= -->
+  <section class="stage" aria-label="Canvas">
+    <!-- 512px internal resolution: every supported grid size (16/32/64)
+         divides it evenly, so cell edges always land on whole pixels. -->
+    <canvas id="canvas" width="512" height="512"></canvas>
+  </section>
+</main>
+
+<footer>
+  Drag to paint &middot; one stroke = one undo step &middot; artwork auto-saves to this browser
+</footer>
+
+<script>
+'use strict';
+
+/* ==========================================================================
+ * 1. Configuration
+ * ========================================================================== */
+
+const CANVAS_PX    = 512;          // internal canvas resolution (px)
+const SIZES        = [16, 32, 64]; // supported grid dimensions
+const MAX_HISTORY  = 100;          // undo/redo depth (spec requires at least 20)
+const EXPORT_SCALE = 10;           // export px per art pixel (10x10 blocks)
+const RECENT_MAX   = 8;            // length of the recent-colors strip
+const STORAGE_KEY  = 'pixel-art-editor-v1';
+
+/* A friendly 16-color palette (PICO-8) for the preset swatches. */
+const PRESET_COLORS = [
+  '#000000', '#1d2b53', '#7e2553', '#008751',
+  '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8',
+  '#ff004d', '#ffa300', '#ffec27', '#00e436',
+  '#29adff', '#83769c', '#ff77a8', '#ffccaa',
+];
+
+/* ==========================================================================
+ * 2. State
+ * ========================================================================== */
+
+let size         = 16;                              // current grid dimension (N x N)
+let pixels       = new Array(size * size).fill(null); // null = transparent, else '#rrggbb'
+let currentColor = '#000000';
+let tool         = 'pencil';
+let showGrid     = true;
+let recentColors = [];
+
+let undoStack    = [];  // snapshots taken BEFORE each committed change
+let redoStack    = [];
+
+let drawing      = false;      // true while the pointer is down on the canvas
+let lastCell     = null;       // last painted cell (for drag interpolation)
+let strokeSnapshot = null;     // pre-stroke snapshot, committed to undo on release
+let strokeChanged = false;     // did this stroke actually modify the canvas?
+
+let checkerPattern = null;     // cached checkerboard (rebuilt when size changes)
+let renderPending  = false;    // requestAnimationFrame coalescing flag
+
+/* ==========================================================================
+ * 3. DOM references
+ * ========================================================================== */
+
+const canvas         = document.getElementById('canvas');
+const ctx            = canvas.getContext('2d');
+const colorPicker    = document.getElementById('colorPicker');
+const hexLabel       = document.getElementById('hexLabel');
+const presetSwatches = document.getElementById('presetSwatches');
+const recentSwatches = document.getElementById('recentSwatches');
+const sizeSelect     = document.getElementById('sizeSelect');
+const gridToggle     = document.getElementById('gridToggle');
+const undoBtn        = document.getElementById('undoBtn');
+const redoBtn        = document.getElementById('redoBtn');
+const clearBtn       = document.getElementById('clearBtn');
+const downloadBtn    = document.getElementById('downloadBtn');
+const toolButtons    = Array.from(document.querySelectorAll('.tool'));
+
+/* ==========================================================================
+ * 4. Rendering
+ * ========================================================================== */
+
+/* Cell size in canvas pixels. CANVAS_PX is a multiple of every supported
+   grid size (512/16=32, 512/32=16, 512/64=8), so every cell edge lands on
+   an integer pixel and no anti-aliasing artifacts can appear. */
+function cellSize() {
+  return CANVAS_PX / size;
+}
+
+/* Build the light checkerboard pattern shown behind transparent pixels.
+   The tile is one full checker square (two half-cell squares), matching
+   the classic transparency background used in image editors. */
+function buildCheckerPattern() {
+  const half = cellSize() / 2;
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = half * 2;
+  const tctx = tile.getContext('2d');
+  tctx.fillStyle = '#ffffff';
+  tctx.fillRect(0, 0, half * 2, half * 2);
+  tctx.fillStyle = '#e8e8e8';
+  tctx.fillRect(0, 0, half, half);
+  tctx.fillRect(half, half, half, half);
+  return ctx.createPattern(tile, 'repeat');
+}
+
+/* Redraw the whole canvas: checkerboard, opaque pixels, optional grid. */
+function render() {
+  const cell = cellSize();
+  ctx.clearRect(0, 0, CANVAS_PX, CANVAS_PX);
+
+  // 1) transparency checkerboard
+  ctx.fillStyle = checkerPattern;
+  ctx.fillRect(0, 0, CANVAS_PX, CANVAS_PX);
+
+  // 2) painted pixels
+  for (let y = 0; y < size; y++) {
+    const row = y * size;
+    for (let x = 0; x < size; x++) {
+      const color = pixels[row + x];
+      if (color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x * cell, y * cell, cell, cell);
+      }
+    }
+  }
+
+  // 3) optional grid overlay (half-pixel offset keeps 1px lines crisp)
+  if (showGrid) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= size; i++) {
+      const p = Math.round(i * cell) + 0.5;
+      ctx.moveTo(p, 0);
+      ctx.lineTo(p, CANVAS_PX);
+      ctx.moveTo(0, p);
+      ctx.lineTo(CANVAS_PX, p);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* Coalesce renders into one per animation frame so fast drags stay smooth. */
+function requestRender() {
+  if (renderPending) return;
+  renderPending = true;
+  requestAnimationFrame(() => {
+    renderPending = false;
+    render();
+  });
+}
+
+/* ==========================================================================
+ * 5. Coordinates & line walking
+ * ========================================================================== */
+
+/* Convert a pointer event to a grid cell, or null if outside the canvas. */
+function eventToCell(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor(((e.clientX - rect.left) / rect.width) * size);
+  const y = Math.floor(((e.clientY - rect.top) / rect.height) * size);
+  if (x < 0 || y < 0 || x >= size || y >= size) return null;
+  return { x, y };
+}
+
+/* Visit every integer cell on the straight line from (x0,y0) to (x1,y1),
+   inclusive of both endpoints (classic Bresenham). Used so fast drags
+   never leave gaps in a stroke. */
+function eachCellOnLine(x0, y0, x1, y1, visit) {
+  const dx = Math.abs(x1 - x0);
+  const dy = Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1;
+  const sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy;
+  let x = x0;
+  let y = y0;
+  for (;;) {
+    visit(x, y);
+    if (x === x1 && y === y1) break;
+    const e2 = 2 * err;
+    if (e2 > -dy) { err -= dy; x += sx; }
+    if (e2 < dx)  { err += dx; y += sy; }
+  }
+}
+
+/* ==========================================================================
+ * 6. Tools
+ * ========================================================================== */
+
+/* Write a single cell. Returns true when the canvas actually changed. */
+function paintCell(cell, color) {
+  const i = cell.y * size + cell.x;
+  if (pixels[i] === color) return false;
+  pixels[i] = color;
+  return true;
+}
+
+/* Flood fill using an iterative BFS (explicit queue), so even a fully
+   empty 64x64 grid (4096 cells) cannot overflow the call stack.
+   Returns true when anything changed. */
+function floodFill(sx, sy, color) {
+  const target = pixels[sy * size + sx];
+  if (target === color) return false; // area already has the fill color
+
+  const total   = size * size;
+  const visited = new Uint8Array(total);
+  const queue   = [sy * size + sx];
+  visited[queue[0]] = 1;
+  let head = 0;
+
+  while (head < queue.length) {
+    const i = queue[head++];
+    const x = i % size;
+    const y = (i - x) / size;
+    // The four 4-connected neighbors (index -1 means "off the grid").
+    const neighbors = [
+      x > 0        ? i - 1    : -1,
+      x < size - 1 ? i + 1    : -1,
+      y > 0        ? i - size : -1,
+      y < size - 1 ? i + size : -1,
+    ];
+    for (const n of neighbors) {
+      if (n === -1 || visited[n]) continue;
+      visited[n] = 1;
+      if (pixels[n] === target) queue.push(n);
+    }
+  }
+
+  // Every queued cell was part of the contiguous region: paint them all.
+  for (const i of queue) pixels[i] = color;
+  return true;
+}
+
+/* Eyedropper: adopt the color of the clicked pixel (if it has one). */
+function pickColor(cell) {
+  const c = pixels[cell.y * size + cell.x];
+  if (!c) return;
+  setCurrentColor(c);
+}
+
+/* Dispatch to the active tool. `isDrag` is true for pointer-move events;
+   only pencil/eraser react to drags (fill and eyedropper are click tools).
+   Returns true when the canvas changed. */
+function applyTool(cell, isDrag) {
+  switch (tool) {
+    case 'pencil': {
+      const changed = paintCell(cell, currentColor);
+      if (changed) addRecentColor(currentColor);
+      return changed;
+    }
+    case 'eraser':
+      return paintCell(cell, null);
+    case 'fill':
+      return isDrag ? false : floodFill(cell.x, cell.y, currentColor);
+    case 'eyedropper':
+      if (!isDrag) pickColor(cell);
+      return false; // picking a color never modifies the canvas
+    default:
+      return false;
+  }
+}
+
+/* ==========================================================================
+ * 7. Pointer input (click + drag)
+ * ========================================================================== */
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); // avoids text selection / native drag side effects
+  if (e.button !== 0) return; // primary button only
+  const cell = eventToCell(e);
+  if (!cell) return;
+
+  drawing       = true;
+  lastCell      = cell;
+  strokeChanged = false;
+  strokeSnapshot = pixels.slice(); // pre-stroke state, for undo
+
+  try {
+    canvas.setPointerCapture(e.pointerId); // keep receiving moves even outside
+  } catch (err) {
+    /* Capture unavailable (e.g. pointer already gone): the stroke still works. */
+  }
+  if (applyTool(cell, false)) strokeChanged = true;
+  requestRender();
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!drawing || (tool !== 'pencil' && tool !== 'eraser')) return;
+  const cell = eventToCell(e);
+  if (!cell) return;
+  if (cell.x === lastCell.x && cell.y === lastCell.y) return;
+
+  eachCellOnLine(lastCell.x, lastCell.y, cell.x, cell.y, (x, y) => {
+    if (applyTool({ x, y }, true)) strokeChanged = true;
+  });
+  lastCell = cell;
+  requestRender();
+});
+
+/* When the stroke ends, one completed drag becomes one undo step. */
+function finishStroke() {
+  if (!drawing) return;
+  drawing = false;
+  if (strokeChanged && strokeSnapshot) {
+    undoStack.push(strokeSnapshot);
+    if (undoStack.length > MAX_HISTORY) undoStack.shift();
+    redoStack.length = 0;
+    updateHistoryButtons();
+  }
+  strokeSnapshot = null;
+  saveState();
+}
+canvas.addEventListener('pointerup', finishStroke);
+canvas.addEventListener('pointercancel', finishStroke);
+
+/* ==========================================================================
+ * 8. Undo / Redo
+ * ========================================================================== */
+
+function updateHistoryButtons() {
+  undoBtn.disabled = undoStack.length === 0;
+  redoBtn.disabled = redoStack.length === 0;
+}
+
+function undo() {
+  if (undoStack.length === 0) return;
+  redoStack.push(pixels.slice());
+  pixels = undoStack.pop();
+  afterHistoryChange();
+}
+
+function redo() {
+  if (redoStack.length === 0) return;
+  undoStack.push(pixels.slice());
+  pixels = redoStack.pop();
+  afterHistoryChange();
+}
+
+function afterHistoryChange() {
+  render();
+  updateHistoryButtons();
+  saveState();
+}
+
+undoBtn.addEventListener('click', undo);
+redoBtn.addEventListener('click', redo);
+
+/* Keyboard shortcuts: Ctrl/Cmd+Z = undo, Ctrl/Cmd+Shift+Z (or Ctrl/Cmd+Y) = redo. */
+window.addEventListener('keydown', (e) => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (!mod) return;
+  const key = e.key.toLowerCase();
+  if (key === 'z' && !e.shiftKey) {
+    e.preventDefault();
+    undo();
+  } else if ((key === 'z' && e.shiftKey) || key === 'y') {
+    e.preventDefault();
+    redo();
+  }
+});
+
+/* ==========================================================================
+ * 9. Color handling
+ * ========================================================================== */
+
+/* Set the current color and keep every color UI element in sync. */
+function setCurrentColor(color) {
+  currentColor = color.toLowerCase();
+  colorPicker.value = currentColor;
+  hexLabel.textContent = currentColor;
+  updateSwatchSelection();
+  saveState();
+}
+
+/* Toggle the "selected" ring on whichever swatch matches currentColor. */
+function updateSwatchSelection() {
+  document.querySelectorAll('.swatch').forEach((el) => {
+    el.classList.toggle('selected', el.dataset.color === currentColor);
+  });
+}
+
+/* Prepend a color to the recent strip (max 8 entries, no duplicates). */
+function addRecentColor(color) {
+  if (recentColors[0] === color) return; // already the most recent
+  recentColors = [color, ...recentColors.filter((c) => c !== color)]
+                          .slice(0, RECENT_MAX);
+  renderRecentStrip();
+  saveState();
+}
+
+/* Build one clickable swatch button. */
+function makeSwatch(color) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'swatch';
+  b.dataset.color = color;
+  b.style.background = color;
+  b.title = color;
+  b.setAttribute('aria-label', 'Use color ' + color);
+  b.addEventListener('click', () => setCurrentColor(color));
+  return b;
+}
+
+function makeEmptySlot() {
+  const d = document.createElement('div');
+  d.className = 'swatch empty';
+  return d;
+}
+
+/* Build the preset strip (16 colors, 8 per row). */
+function renderPresetStrip() {
+  presetSwatches.innerHTML = '';
+  for (const color of PRESET_COLORS) presetSwatches.appendChild(makeSwatch(color));
+}
+
+/* Build the recent strip: up to 8 used colors, plus dashed empty slots. */
+function renderRecentStrip() {
+  recentSwatches.innerHTML = '';
+  for (let i = 0; i < RECENT_MAX; i++) {
+    const color = recentColors[i];
+    recentSwatches.appendChild(color ? makeSwatch(color) : makeEmptySlot());
+  }
+  updateSwatchSelection();
+}
+
+colorPicker.addEventListener('input', () => setCurrentColor(colorPicker.value));
+
+/* ==========================================================================
+ * 10. Canvas options: size, grid, clear
+ * ========================================================================== */
+
+sizeSelect.addEventListener('change', () => {
+  const newSize = parseInt(sizeSelect.value, 10);
+  if (newSize === size) return;
+  if (!window.confirm('Switch to ' + newSize + ' \u00d7 ' + newSize +
+                      '? The current drawing will be cleared.')) {
+    sizeSelect.value = String(size); // revert the dropdown
+    return;
+  }
+  size = newSize;
+  pixels = new Array(size * size).fill(null);
+  undoStack.length = 0;
+  redoStack.length = 0;
+  checkerPattern = buildCheckerPattern();
+  render();
+  updateHistoryButtons();
+  saveState();
+});
+
+gridToggle.addEventListener('change', () => {
+  showGrid = gridToggle.checked;
+  render();
+  saveState();
+});
+
+clearBtn.addEventListener('click', () => {
+  if (!window.confirm('Clear the whole canvas? You can still undo.')) return;
+  // Snapshot the current state so Clear is undoable.
+  undoStack.push(pixels.slice());
+  if (undoStack.length > MAX_HISTORY) undoStack.shift();
+  redoStack.length = 0;
+  pixels = new Array(size * size).fill(null);
+  render();
+  updateHistoryButtons();
+  saveState();
+});
+
+/* ==========================================================================
+ * 11. PNG export
+ * ========================================================================== */
+
+downloadBtn.addEventListener('click', () => {
+  // Draw onto a throwaway canvas at EXPORT_SCALE px per art pixel.
+  // The background is left untouched, so transparency is preserved.
+  const out = document.createElement('canvas');
+  out.width  = size * EXPORT_SCALE;
+  out.height = size * EXPORT_SCALE;
+  const octx = out.getContext('2d');
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const color = pixels[y * size + x];
+      if (!color) continue;
+      octx.fillStyle = color;
+      octx.fillRect(x * EXPORT_SCALE, y * EXPORT_SCALE, EXPORT_SCALE, EXPORT_SCALE);
+    }
+  }
+
+  const link = document.createElement('a');
+  link.download = 'pixel-art-' + size + 'x' + size + '.png';
+  link.href = out.toDataURL('image/png');
+  link.click();
+});
+
+/* ==========================================================================
+ * 12. Persistence (localStorage)
+ * ========================================================================== */
+
+/* Auto-save the whole editor state (drawing, colors, options). */
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: 1,
+      size,
+      pixels,
+      color: currentColor,
+      recent: recentColors,
+      showGrid,
+    }));
+  } catch (err) {
+    /* Storage unavailable or full: the editor still works in memory. */
+  }
+}
+
+/* Restore state on load, validating every field defensively. */
+function loadState() {
+  let data = null;
+  try {
+    data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  } catch (err) {
+    return; // corrupted or unavailable: start fresh
+  }
+  if (!data || !SIZES.includes(data.size)) return;
+
+  size = data.size;
+  if (Array.isArray(data.pixels) && data.pixels.length === size * size) {
+    // Keep only valid entries: '#rrggbb' strings or null (transparent).
+    pixels = data.pixels.map((p) =>
+      typeof p === 'string' && /^#[0-9a-f]{6}$/i.test(p) ? p.toLowerCase() : null
+    );
+  }
+  if (typeof data.color === 'string' && /^#[0-9a-f]{6}$/i.test(data.color)) {
+    currentColor = data.color.toLowerCase();
+  }
+  if (Array.isArray(data.recent)) {
+    recentColors = data.recent
+      .filter((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c))
+      .slice(0, RECENT_MAX)
+      .map((c) => c.toLowerCase());
+  }
+  if (typeof data.showGrid === 'boolean') showGrid = data.showGrid;
+}
+
+/* ==========================================================================
+ * 13. Toolbar wiring & init
+ * ========================================================================== */
+
+toolButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    tool = btn.dataset.tool;
+    toolButtons.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  });
+});
+
+function init() {
+  loadState();
+
+  // Sync the DOM with the (possibly restored) state.
+  sizeSelect.value = String(size);
+  gridToggle.checked = showGrid;
+  colorPicker.value = currentColor;
+  hexLabel.textContent = currentColor;
+
+  checkerPattern = buildCheckerPattern();
+  renderPresetStrip();
+  renderRecentStrip();
+  updateHistoryButtons();
+  render();
+}
+
+init();
+</script>
+</body>
+</html>

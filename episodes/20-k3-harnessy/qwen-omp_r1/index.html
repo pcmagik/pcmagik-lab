@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Art Editor</title>
+<style>
+  /* ============================================================
+     Pixel Art Editor — single-file app
+     Theme: dark slate, indigo accent. All styles are local.
+     ============================================================ */
+  * { box-sizing: border-box; }
+
+  :root {
+    --bg:        #0e1016;
+    --card:      #161a24;
+    --panel:     #1c2130;
+    --border:    #2b3245;
+    --text:      #e9ecf5;
+    --muted:     #98a1b8;
+    --accent:    #6c7cff;
+    --accent-soft: rgba(108, 124, 255, 0.18);
+    --danger:    #ff5c7a;
+  }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(1200px 600px at 50% -10%, #1a2033 0%, var(--bg) 60%) fixed;
+    color: var(--text);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px 48px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 560px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 18px 22px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    overflow-x: auto;
+  }
+
+  /* ---------- Header ---------- */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: 18px; margin: 0; letter-spacing: 0.2px; }
+  .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+
+  .header-controls { display: flex; align-items: center; gap: 14px; }
+  .ctl-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+  }
+  select {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font: inherit;
+    cursor: pointer;
+  }
+  input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .group + .group {
+    border-left: 1px solid var(--border);
+    padding-left: 10px;
+    margin-left: 2px;
+  }
+
+  button {
+    font: inherit;
+    color: var(--text);
+    background: #232a3d;
+    border: 1px solid var(--border);
+    padding: 7px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, transform 0.05s;
+  }
+  button:hover { background: #2a3350; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Active tool gets a distinct highlighted state */
+  .tool-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #dfe3ff;
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .danger  { color: #ffd7df; border-color: rgba(255, 92, 122, 0.5);  background: rgba(255, 92, 122, 0.12); }
+  .danger:hover { background: rgba(255, 92, 122, 0.22); }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .primary:hover { background: #7d8bff; }
+
+  /* ---------- Color panel ---------- */
+  .color-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .current-color { display: flex; align-items: center; gap: 10px; }
+
+  /* The native color input doubles as the current-color swatch */
+  input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 46px; height: 32px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+  }
+  input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+  input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }
+  #colorHex { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); font-size: 13px; }
+
+  .palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .swatch {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.08s ease;
+  }
+  .swatch:hover { transform: scale(1.12); }
+  .palette .swatch { aspect-ratio: 1; }
+
+  .recent-row { display: flex; align-items: center; gap: 10px; }
+  .recent-label { color: var(--muted); font-size: 12px; min-width: 54px; }
+  .recent { display: flex; gap: 6px; flex-wrap: wrap; }
+  .recent .swatch { width: 22px; height: 22px; }
+  .recent .empty { color: var(--muted); font-size: 12px; }
+
+  /* ---------- Canvas ---------- */
+  /* Fixed 512px stage: 512/16=32, 512/32=16, 512/64=8 → every grid
+     size maps to an integer number of device pixels (crisp edges). */
+  .canvas-wrap {
+    position: relative;
+    width: 512px;
+    height: 512px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    touch-action: none; /* don't scroll the page while painting */
+  }
+  .canvas-wrap canvas {
+    position: absolute;
+    top: 0; left: 0;
+    display: block;
+    pointer-events: none; /* all pointer handling lives on the wrapper */
+  }
+
+  /* ---------- Footer ---------- */
+  .status {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin: 12px 0 4px;
+    min-height: 1.2em;
+  }
+  .hint { text-align: center; color: #6f7891; font-size: 11.5px; margin: 6px 0 0; }
+  kbd {
+    background: #232a3d;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 5px;
+    font-family: ui-monospace, monospace;
+    font-size: 10.5px;
+    color: #c7cde0;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="app-header">
+    <div>
+      <h1>Pixel Art Editor</h1>
+      <p class="subtitle">Draw, fill, and export crisp pixel art</p>
+    </div>
+    <div class="header-controls">
+      <label class="ctl-label" for="sizeSelect">Size
+        <select id="sizeSelect">
+          <option value="16">16 &times; 16</option>
+          <option value="32">32 &times; 32</option>
+          <option value="64">64 &times; 64</option>
+        </select>
+      </label>
+      <label class="ctl-label" for="gridToggle">
+        <input type="checkbox" id="gridToggle" checked> Grid
+      </label>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group">
+      <button class="tool-btn" data-tool="pencil"     title="Pencil (P) — paint with current color">&#9999;&#65039; Pencil</button>
+      <button class="tool-btn" data-tool="eraser"     title="Eraser (E) — clear pixels to transparent">&#129527; Eraser</button>
+      <button class="tool-btn" data-tool="fill"       title="Fill (F) — flood-fill the clicked area">&#128708; Fill</button>
+      <button class="tool-btn" data-tool="eyedropper" title="Eyedropper (I) — pick a pixel's color">&#128137; Pick</button>
+    </div>
+    <div class="group">
+      <button id="undoBtn" title="Undo (Ctrl/Cmd + Z)">&larrarr; Undo</button>
+      <button id="redoBtn" title="Redo (Ctrl/Cmd + Shift + Z)">&rarrarr; Redo</button>
+    </div>
+    <div class="group">
+      <button id="clearBtn" class="danger" title="Wipe the whole canvas">Clear</button>
+      <button id="downloadBtn" class="primary" title="Export as PNG (10px per cell)">&#11015; Download PNG</button>
+    </div>
+  </div>
+
+  <div class="color-panel">
+    <div class="current-color">
+      <input type="color" id="colorInput" value="#000000" title="Pick a custom color">
+      <span id="colorHex">#000000</span>
+      <span style="color:var(--muted); font-size:12px;">current color</span>
+    </div>
+    <div class="palette" id="palette" title="Preset palette"></div>
+    <div class="recent-row">
+      <span class="recent-label">Recent</span>
+      <div class="recent" id="recents"></div>
+    </div>
+  </div>
+
+  <!-- Two stacked canvases: `board` holds the artwork, `overlay`
+       only draws the hover-cell outline (cheap to redraw on mousemove). -->
+  <div class="canvas-wrap" id="wrap">
+    <canvas id="board"></canvas>
+    <canvas id="overlay"></canvas>
+  </div>
+
+  <p class="status" id="status">Ready</p>
+  <p class="hint">
+    Click or drag to paint &middot; <kbd>P</kbd>/<kbd>E</kbd>/<kbd>F</kbd>/<kbd>I</kbd> switch tools
+    &middot; <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo &middot; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo
+  </p>
+
+</div>
+
+<script>
+'use strict';
+
+/* ================================================================
+ *  Constants
+ * ================================================================ */
+const DISPLAY      = 512;    // CSS pixel size of the canvas stage
+const EXPORT_SCALE = 10;     // export: each grid cell becomes a 10x10 block
+const MAX_HISTORY  = 50;     // undo steps kept (spec asks for at least 20)
+const MAX_RECENTS  = 8;      // size of the recent-color strip
+const SIZES        = [16, 32, 64];
+const STORAGE_KEY  = 'pixel-art-editor-v1';
+
+// 16-color PICO-8 style preset palette
+const PALETTE = [
+  '#000000', '#1D2B53', '#7E2553', '#008751', '#AB5236', '#5F574F', '#C2C3C7', '#FFF1E8',
+  '#FF004D', '#FFA300', '#FFEC27', '#00E436', '#29ADFF', '#83769C', '#FF77A8', '#FFCCAA',
+];
+
+/* ================================================================
+ *  State
+ *  - grid: flat array of N*N cells. Each cell is null (transparent)
+ *    or an opaque '#rrggbb' string. Opaque-only keeps flood-fill
+ *    comparison trivial and exports stay fully transparent where null.
+ * ================================================================ */
+let N            = 16;
+let grid         = new Array(N * N).fill(null);
+let tool         = 'pencil';      // 'pencil' | 'eraser' | 'fill' | 'eyedropper'
+let currentColor = '#000000';
+let showGrid     = true;
+let recents      = [];            // most-recent-first color list
+let history      = [];            // undo stack of serialized states
+let future       = [];            // redo stack of serialized states
+let drawing      = false;         // a stroke (mouse-down drag) is in progress
+let lastCell     = null;          // last painted cell; used to interpolate drags
+let hoverCell    = null;          // cell currently under the mouse, for the overlay
+
+/* ================================================================
+ *  DOM references
+ * ================================================================ */
+const sizeSelect  = document.getElementById('sizeSelect');
+const gridToggle  = document.getElementById('gridToggle');
+const undoBtn     = document.getElementById('undoBtn');
+const redoBtn     = document.getElementById('redoBtn');
+const clearBtn    = document.getElementById('clearBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const colorInput  = document.getElementById('colorInput');
+const colorHex    = document.getElementById('colorHex');
+const paletteEl   = document.getElementById('palette');
+const recentsEl   = document.getElementById('recents');
+const wrap        = document.getElementById('wrap');
+const board       = document.getElementById('board');
+const overlay     = document.getElementById('overlay');
+const statusEl    = document.getElementById('status');
+const toolBtns    = Array.from(document.querySelectorAll('.tool-btn'));
+
+let bctx, octx, dpr, cell;  // contexts, devicePixelRatio, device-px per grid cell
+
+/* ================================================================
+ *  Canvas setup
+ *  The backing store is DISPLAY * dpr so pixel edges land on whole
+ *  device pixels on high-DPI screens. We work in device pixels and
+ *  round every cell boundary, which guarantees zero anti-aliasing.
+ * ================================================================ */
+function setupCanvases() {
+  dpr = window.devicePixelRatio || 1;
+  const W = Math.round(DISPLAY * dpr);
+  for (const cv of [board, overlay]) {
+    cv.width = W;
+    cv.height = W;
+    cv.style.width = DISPLAY + 'px';
+    cv.style.height = DISPLAY + 'px';
+  }
+  bctx = board.getContext('2d');
+  octx = overlay.getContext('2d');
+  bctx.imageSmoothingEnabled = false;
+  octx.imageSmoothingEnabled = false;
+  cell = W / N;
+}
+
+/* ================================================================
+ *  Rendering
+ *  Every cell is drawn as a fillRect whose edges are rounded to
+ *  whole device pixels. Adjacent cells share the same rounded
+ *  boundary, so the grid tiles perfectly with no gaps or seams.
+ * ================================================================ */
+function x0(c) { return Math.round(c * cell); }
+function y0(r) { return Math.round(r * cell); }
+function x1(c) { return Math.round((c + 1) * cell); }
+function y1(r) { return Math.round((r + 1) * cell); }
+
+function renderBoard() {
+  const W = board.width;
+  bctx.clearRect(0, 0, W, W);
+  drawCheckerboard();
+  drawPixels();
+  if (showGrid) drawGridLines();
+}
+
+/* Transparent areas show a light two-tone checkerboard, one square
+   per grid cell, so you can see exactly which pixels are empty. */
+function drawCheckerboard() {
+  const a = '#ffffff', b = '#ebeef4';
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (grid[r * N + c]) continue; // opaque cells are drawn on top anyway
+      bctx.fillStyle = ((r + c) % 2 === 0) ? a : b;
+      bctx.fillRect(x0(c), y0(r), x1(c) - x0(c), y1(r) - y0(r));
+    }
+  }
+}
+
+function drawPixels() {
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const col = grid[r * N + c];
+      if (!col) continue;
+      bctx.fillStyle = col;
+      bctx.fillRect(x0(c), y0(r), x1(c) - x0(c), y1(r) - y0(r));
+    }
+  }
+}
+
+/* Grid overlay: 1-CSS-px filled rects on each cell boundary
+   (crisp, unlike stroked lines which anti-alias). */
+function drawGridLines() {
+  const W = board.width;
+  const t = Math.max(1, Math.round(dpr)); // one CSS pixel wide
+  bctx.fillStyle = 'rgba(40, 45, 70, 0.16)';
+  for (let i = 0; i <= N; i++) {
+    const p = Math.round(i * cell);
+    bctx.fillRect(p, 0, t, W);  // vertical
+    bctx.fillRect(0, p, W, t);  // horizontal
+  }
+}
+
+/* Hover outline on the top canvas only, so mousemove is cheap. */
+function renderOverlay() {
+  const W = overlay.width;
+  octx.clearRect(0, 0, W, W);
+  if (!hoverCell) return;
+  const { c, r } = hoverCell;
+  const t = Math.max(1, Math.round(dpr));
+  octx.fillStyle = 'rgba(15, 18, 40, 0.55)';
+  octx.fillRect(x0(c), y0(r), x1(c) - x0(c), t);  // top
+  octx.fillRect(x0(c), y1(r) - t, x1(c) - x0(c), t); // bottom
+  octx.fillRect(x0(c), y0(r), t, y1(r) - y0(r));  // left
+  octx.fillRect(x1(c) - t, y0(r), t, y1(r) - y0(r)); // right
+}
+
+function renderAll() { renderBoard(); renderOverlay(); }
+
+/* ================================================================
+ *  Tools
+ * ================================================================ */
+function setTool(name) {
+  tool = name;
+  toolBtns.forEach(b => b.classList.toggle('active', b.dataset.tool === name));
+  status('Tool: ' + name[0].toUpperCase() + name.slice(1));
+}
+
+/* Paint one cell; returns true if the cell actually changed. */
+function paintCell(c, r, color) {
+  const idx = r * N + c;
+  if (grid[idx] === color) return false;
+  grid[idx] = color;
+  return true;
+}
+
+/* Bresenham line: paints every cell between two endpoints so fast
+   drags don't leave gaps. */
+function drawLine(c0, r0, c1, r1, color) {
+  const dc = Math.abs(c1 - c0), dr = -Math.abs(r1 - r0);
+  const sc = c0 < c1 ? 1 : -1, sr = r0 < r1 ? 1 : -1;
+  let err = dc + dr;
+  for (;;) {
+    paintCell(c0, r0, color);
+    if (c0 === c1 && r0 === r1) break;
+    const e2 = 2 * err;
+    if (e2 >= dr) { err += dr; c0 += sc; }
+    if (e2 <= dc) { err += dc; r0 += sr; }
+  }
+}
+
+/* Continuation of an in-progress stroke to a new cell. */
+function strokeTo(c, r) {
+  const color = (tool === 'pencil') ? currentColor : null;
+  if (lastCell) drawLine(lastCell.c, lastCell.r, c, r, color);
+  else paintCell(c, r, color);
+  lastCell = { c, r };
+  renderBoard();
+}
+
+/* ================================================================
+ *  Flood fill (iterative BFS — no recursion, so 64x64 is safe)
+ * ================================================================ */
+function floodFill(sc, sr) {
+  const target = grid[sr * N + sc];
+  const fill   = currentColor;
+  if (target === fill) return 0; // nothing to do
+
+  const visited = new Uint8Array(N * N);
+  const queue   = [[sc, sr]];
+  let head = 0, filled = 0;
+
+  while (head < queue.length) {
+    const [c, r] = queue[head++];
+    if (c < 0 || c >= N || r < 0 || r >= N) continue;
+    const idx = r * N + c;
+    if (visited[idx]) continue;
+    if (grid[idx] !== target) continue;
+    visited[idx] = 1;
+    grid[idx] = fill;
+    filled++;
+    // 4-neighbourhood
+    queue.push([c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]);
+  }
+  return filled;
+}
+
+/* Eyedropper: adopt the clicked pixel's color. */
+function eyedrop(c, r) {
+  const col = grid[r * N + c];
+  if (col) {
+    setCurrentColor(col);
+    status('Picked ' + col);
+  } else {
+    status('That pixel is transparent — nothing to pick');
+  }
+}
+
+/* ================================================================
+ *  Colors
+ * ================================================================ */
+function setCurrentColor(color, record = true) {
+  currentColor = color;
+  colorInput.value = color;
+  colorHex.textContent = color;
+  if (record) addRecent(color);
+}
+
+/* Keep a most-recent-first list, de-duplicated, capped at 8. */
+function addRecent(color) {
+  if (!color) return;
+  const i = recents.indexOf(color);
+  if (i !== -1) recents.splice(i, 1);
+  recents.unshift(color);
+  if (recents.length > MAX_RECENTS) recents.length = MAX_RECENTS;
+  renderRecents();
+}
+
+function renderPalette() {
+  paletteEl.innerHTML = '';
+  for (const col of PALETTE) {
+    const b = document.createElement('button');
+    b.className = 'swatch';
+    b.style.background = col;
+    b.title = col;
+    b.addEventListener('click', () => setCurrentColor(col));
+    paletteEl.appendChild(b);
+  }
+}
+
+function renderRecents() {
+  recentsEl.innerHTML = '';
+  if (!recents.length) {
+    const s = document.createElement('span');
+    s.className = 'empty';
+    s.textContent = 'none yet — paint something';
+    recentsEl.appendChild(s);
+    return;
+  }
+  for (const col of recents) {
+    const b = document.createElement('button');
+    b.className = 'swatch';
+    b.style.background = col;
+    b.title = col;
+    b.addEventListener('click', () => setCurrentColor(col));
+    recentsEl.appendChild(b);
+  }
+}
+
+/* ================================================================
+ *  Undo / redo
+ *  Snapshots serialize {n, grid} so a grid-size change is also
+ *  undoable. A whole drag stroke pushes exactly one snapshot
+ *  (beginChange is called once on pointer-down), so one stroke =
+ *  one undo step.
+ * ================================================================ */
+function serialize()   { return JSON.stringify({ n: N, grid }); }
+
+function beginChange() {
+  history.push(serialize());
+  if (history.length > MAX_HISTORY) history.shift(); // keep the newest MAX_HISTORY
+  future.length = 0;                                  // new action voids the redo stack
+  updateHistoryButtons();
+}
+
+function restore(snap) {
+  const { n, grid: g } = JSON.parse(snap);
+  N = n;
+  grid = g;
+  cell = board.width / N;
+  sizeSelect.value = String(N);
+  renderAll();
+}
+
+function undo() {
+  if (!history.length) return;
+  future.push(serialize());
+  restore(history.pop());
+  persist();
+  updateHistoryButtons();
+  status('Undo');
+}
+
+function redo() {
+  if (!future.length) return;
+  history.push(serialize());
+  restore(future.pop());
+  persist();
+  updateHistoryButtons();
+  status('Redo');
+}
+
+function updateHistoryButtons() {
+  undoBtn.disabled = history.length === 0;
+  redoBtn.disabled = future.length === 0;
+}
+
+/* ================================================================
+ *  Persistence (localStorage)
+ * ================================================================ */
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      v: 1, N, grid, recents, currentColor, showGrid,
+    }));
+  } catch (e) { /* storage full/unavailable: ignore */ }
+}
+
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (SIZES.includes(d.N) && Array.isArray(d.grid) && d.grid.length === d.N * d.N) {
+      N = d.N;
+      grid = d.grid;
+    }
+    if (Array.isArray(d.recents)) recents = d.recents.filter(c => typeof c === 'string').slice(0, MAX_RECENTS);
+    if (typeof d.currentColor === 'string' && /^#[0-9a-f]{6}$/i.test(d.currentColor)) currentColor = d.currentColor;
+    if (typeof d.showGrid === 'boolean') showGrid = d.showGrid;
+  } catch (e) { /* corrupt save: start fresh */ }
+}
+
+/* ================================================================
+ *  Export & destructive actions
+ * ================================================================ */
+function exportPNG() {
+  const s = EXPORT_SCALE;
+  const cv = document.createElement('canvas');
+  cv.width = N * s;
+  cv.height = N * s;
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  // The canvas starts fully transparent; opaque cells are filled in,
+  // so transparency is preserved in the PNG.
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const col = grid[r * N + c];
+      if (col) { ctx.fillStyle = col; ctx.fillRect(c * s, r * s, s, s); }
+    }
+  }
+  cv.toBlob(blob => {
+    if (!blob) { status('Export failed'); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pixel-art-${N}x${N}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    status(`Exported ${a.download}`);
+  }, 'image/png');
+}
+
+function clearCanvas() {
+  if (!confirm('Clear the entire canvas? You can still undo this.')) return;
+  beginChange();
+  grid = new Array(N * N).fill(null);
+  renderAll();
+  persist();
+  updateHistoryButtons();
+  status('Canvas cleared');
+}
+
+function onSizeChange() {
+  const newN = parseInt(sizeSelect.value, 10);
+  if (newN === N) return;
+  if (!confirm(`Change grid to ${newN} x ${newN}?\nThis clears the current drawing (undoable).`)) {
+    sizeSelect.value = String(N); // revert the dropdown
+    return;
+  }
+  beginChange(); // old state stays on the undo stack
+  N = newN;
+  grid = new Array(N * N).fill(null);
+  cell = board.width / N;
+  renderAll();
+  persist();
+  updateHistoryButtons();
+  status(`Grid set to ${N} x ${N}`);
+}
+
+/* ================================================================
+ *  Mouse / pointer input
+ * ================================================================ */
+/* Map a pointer event to a grid cell (null when outside the stage). */
+function cellFromEvent(e) {
+  const rect = wrap.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const c = Math.floor(x / (rect.width / N));
+  const r = Math.floor(y / (rect.height / N));
+  if (c < 0 || c >= N || r < 0 || r >= N) return null;
+  return { c, r };
+}
+
+wrap.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return; // left button only
+  const p = cellFromEvent(e);
+  if (!p) return;
+  e.preventDefault();
+
+  if (tool === 'eyedropper') {
+    eyedrop(p.c, p.r);
+    persist(); // remember the newly picked current color
+    return;
+  }
+
+  // Pencil / eraser / fill all mutate the grid → one undo step.
+  beginChange();
+  if (tool === 'fill') {
+    const filled = floodFill(p.c, p.r);
+    if (filled) addRecent(currentColor);
+    renderAll();
+    status(filled ? `Filled ${filled} pixel${filled === 1 ? '' : 's'}` : 'Already that color');
+  } else {
+    drawing = true;
+    lastCell = null;
+    if (tool === 'pencil') addRecent(currentColor);
+    strokeTo(p.c, p.r);
+  }
+  persist();
+  updateHistoryButtons();
+
+  // Keep receiving moves/releases even if the pointer leaves the stage.
+  try { wrap.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
+});
+
+wrap.addEventListener('pointermove', e => {
+  hoverCell = cellFromEvent(e);
+  renderOverlay();
+  if (drawing && hoverCell && (tool === 'pencil' || tool === 'eraser')) {
+    strokeTo(hoverCell.c, hoverCell.r);
+  }
+});
+
+function endStroke() {
+  if (!drawing) return;
+  drawing = false;
+  lastCell = null;
+  persist();
+  updateHistoryButtons();
+}
+window.addEventListener('pointerup', endStroke);
+window.addEventListener('pointercancel', endStroke);
+
+wrap.addEventListener('pointerleave', () => {
+  hoverCell = null;
+  renderOverlay();
+});
+
+/* ================================================================
+ *  UI wiring
+ * ================================================================ */
+toolBtns.forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+sizeSelect.addEventListener('change', onSizeChange);
+
+gridToggle.addEventListener('change', () => {
+  showGrid = gridToggle.checked;
+  renderBoard();
+  persist();
+});
+
+colorInput.addEventListener('input', () => setCurrentColor(colorInput.value));
+undoBtn.addEventListener('click', undo);
+redoBtn.addEventListener('click', redo);
+clearBtn.addEventListener('click', clearCanvas);
+downloadBtn.addEventListener('click', exportPNG);
+
+/* Keyboard: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z (or Ctrl/Cmd+Y) redo.
+   Bare letters switch tools (ignored while an input has focus). */
+document.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod) {
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if (k === 'z' && e.shiftKey) { e.preventDefault(); redo(); }
+    else if (k === 'y') { e.preventDefault(); redo(); }
+    return;
+  }
+  if (e.target.matches('input, select, textarea')) return;
+  const map = { p: 'pencil', e: 'eraser', f: 'fill', i: 'eyedropper' };
+  const t = map[e.key.toLowerCase()];
+  if (t) setTool(t);
+});
+
+window.addEventListener('beforeunload', persist);
+
+/* ================================================================
+ *  Status helper & init
+ * ================================================================ */
+function status(msg) { statusEl.textContent = msg; }
+
+function init() {
+  loadSaved();                 // restore any previous drawing
+  setupCanvases();             // size backing stores for the current N
+  sizeSelect.value = String(N);
+  gridToggle.checked = showGrid;
+  colorInput.value = currentColor;
+  colorHex.textContent = currentColor;
+  renderPalette();
+  renderRecents();
+  setTool('pencil');
+  renderAll();
+  updateHistoryButtons();
+  status('Ready');
+}
+init();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated": "2026-11-26",
+  "generated": "2026-12-05",
   "source": "seria/harness/publikuj.py",
   "note": "Counts come from the run files. Effects count CSS/JS constructs in the code, not visual quality.",
   "episodes": [
@@ -4606,6 +4606,2483 @@
       ],
       "date": "2026-09-22",
       "social_card": "episodes/21-okno-kv-qwen38/card.jpg"
+    },
+    {
+      "published": "2026-12-05",
+      "slug": "20-k3-harnessy",
+      "title": "Best harness for a local LLM? Qwen3.8 27B: Pi 28–29 of 29, nanocoder 24–26",
+      "kind": "zmienna",
+      "task": "Pixel_Art_Editor",
+      "task_file": null,
+      "prompt_file": "episodes/20-k3-harnessy/prompt.txt",
+      "youtube": "https://www.youtube.com/shorts/_L9I6fHUsSo",
+      "opis": "Same prompt (Pixel_Art_Editor, 29 checks), same rig, four coding harnesses: Pi 0.85.1, OpenCode 1.18.31, oh-my-pi 18.2.6, nanocoder 1.30.0, 3 runs each, model reloaded before every run. On Qwen3.8 27B Pi scored 28–29 of 29 and nanocoder 24–26: Pi higher in every run. On Muse Glimmer the ranges overlap for every pair; 3 of 12 editors could not draw on click. oh-my-pi on Qwen3.8 27B ended every run with a harness error. Score = grader 5.1. Harness versions are the ones pinned in September 2026; newer versions may behave differently.",
+      "thesis": {
+        "metric": "checks",
+        "total": 29,
+        "jednostka": null,
+        "zmienna": "harness",
+        "kohorty": [
+          {
+            "klucz": "qwen-pi",
+            "etykieta": "PI · QWEN3.8 27B",
+            "kolor": "#a3e635",
+            "zakres": {
+              "min": 28,
+              "max": 29,
+              "n": 3,
+              "mean": 28.7
+            }
+          },
+          {
+            "klucz": "qwen-opencode",
+            "etykieta": "OPENCODE · QWEN3.8 27B",
+            "kolor": "#f472b6",
+            "zakres": {
+              "min": 21,
+              "max": 29,
+              "n": 3,
+              "mean": 26.0
+            }
+          },
+          {
+            "klucz": "qwen-omp",
+            "etykieta": "OH-MY-PI · QWEN3.8 27B",
+            "kolor": "#f87171",
+            "zakres": {
+              "min": 25,
+              "max": 28,
+              "n": 3,
+              "mean": 26.3
+            }
+          },
+          {
+            "klucz": "qwen-nanocoder",
+            "etykieta": "NANOCODER · QWEN3.8 27B",
+            "kolor": "#2dd4bf",
+            "zakres": {
+              "min": 24,
+              "max": 26,
+              "n": 3,
+              "mean": 24.7
+            }
+          },
+          {
+            "klucz": "muse-pi",
+            "etykieta": "PI · MUSE GLIMMER",
+            "kolor": "#a3e635",
+            "zakres": {
+              "min": 16,
+              "max": 28,
+              "n": 3,
+              "mean": 24.0
+            }
+          },
+          {
+            "klucz": "muse-opencode",
+            "etykieta": "OPENCODE · MUSE GLIMMER",
+            "kolor": "#f472b6",
+            "zakres": {
+              "min": 14,
+              "max": 29,
+              "n": 3,
+              "mean": 23.3
+            }
+          },
+          {
+            "klucz": "muse-omp",
+            "etykieta": "OH-MY-PI · MUSE GLIMMER",
+            "kolor": "#f87171",
+            "zakres": {
+              "min": 11,
+              "max": 29,
+              "n": 3,
+              "mean": 22.7
+            }
+          },
+          {
+            "klucz": "muse-nanocoder",
+            "etykieta": "NANOCODER · MUSE GLIMMER",
+            "kolor": "#2dd4bf",
+            "zakres": {
+              "min": 22,
+              "max": 29,
+              "n": 3,
+              "mean": 26.0
+            }
+          }
+        ],
+        "class": "czesciowo",
+        "claim": "PI · QWEN3.8 27B 28–29, OPENCODE · QWEN3.8 27B 21–29, OH-MY-PI · QWEN3.8 27B 25–28, NANOCODER · QWEN3.8 27B 24–26, PI · MUSE GLIMMER 16–28, OPENCODE · MUSE GLIMMER 14–29, OH-MY-PI · MUSE GLIMMER 11–29, NANOCODER · MUSE GLIMMER 22–29 of 29 checks across 24 runs; some pairs do not overlap, others do",
+        "models": [],
+        "pary": [],
+        "summary": {
+          "models": 2
+        }
+      },
+      "runs": [
+        {
+          "bieg": "qwen-pi_r3",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 1957.42,
+          "tokeny": 70451,
+          "myslenie_pct": 61.83,
+          "tok_s": 35.99,
+          "linie": 953,
+          "tokeny_myslenia": 43559,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 28,
+            "total": 29,
+            "failed": [
+              "checkerboard"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-pi_r3/pixel-check.json",
+            "grader_passed": 28,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r3-pi_qwen3.8-27b_bare_pi",
+          "powtorzenie": 3,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-pi_r3/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-pi_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-pi_r3/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-pi_r3/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-pi_r3/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-pi_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "PI · QWEN3.8 27B",
+          "kolor": "#a3e635",
+          "grupa": "qwen-pi"
+        },
+        {
+          "bieg": "qwen-opencode_r2",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "opencode",
+          "sekundy": 1331.47,
+          "tokeny": 50517,
+          "myslenie_pct": 71.84,
+          "tok_s": 37.94,
+          "linie": 761,
+          "tokeny_myslenia": 36290,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 21,
+            "total": 29,
+            "failed": [
+              "noJsErrors",
+              "sizeClears",
+              "undoShortcut",
+              "redoShortcut",
+              "undoDepth20",
+              "dragIsOneStep",
+              "exportPng",
+              "persists"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-opencode_r2/pixel-check.json",
+            "grader_passed": 21,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-opencode_qwen3.8-27b_bare",
+          "powtorzenie": 2,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-opencode_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-opencode_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-opencode_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-opencode_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-opencode_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-opencode_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "opencode 1.18.31",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OPENCODE · QWEN3.8 27B",
+          "kolor": "#f472b6",
+          "grupa": "qwen-opencode"
+        },
+        {
+          "bieg": "qwen-omp_r2",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "omp",
+          "sekundy": 1131.26,
+          "tokeny": 41598,
+          "myslenie_pct": 78.6,
+          "tok_s": 36.77,
+          "linie": 910,
+          "tokeny_myslenia": 32697,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 25,
+            "total": 29,
+            "failed": [
+              "toolbarActive",
+              "eraser",
+              "fill",
+              "eyedropper"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-omp_r2/pixel-check.json",
+            "grader_passed": 25,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-omp_qwen3.8-27b_bare_omp",
+          "powtorzenie": 2,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-omp_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-omp_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-omp_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-omp_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-omp_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-omp_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 64000,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "omp 18.2.6",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OH-MY-PI · QWEN3.8 27B",
+          "kolor": "#f87171",
+          "grupa": "qwen-omp"
+        },
+        {
+          "bieg": "qwen-nanocoder_r2",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "nanocoder",
+          "sekundy": 1967.07,
+          "tokeny": 69953,
+          "myslenie_pct": 67.44,
+          "tok_s": 40.0,
+          "linie": 939,
+          "tokeny_myslenia": 47173,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 24,
+            "total": 29,
+            "failed": [
+              "noJsErrors",
+              "sizeClears",
+              "checkerboard",
+              "exportPng",
+              "persists"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-nanocoder_r2/pixel-check.json",
+            "grader_passed": 24,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-nanocoder_qwen3.8-27b_bare_nanocoder",
+          "powtorzenie": 2,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-nanocoder_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-nanocoder_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-nanocoder_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-nanocoder_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-nanocoder_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-nanocoder_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "nanocoder 1.30.0",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "NANOCODER · QWEN3.8 27B",
+          "kolor": "#2dd4bf",
+          "grupa": "qwen-nanocoder"
+        },
+        {
+          "bieg": "muse-pi_r1",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 224.74,
+          "tokeny": 9071,
+          "myslenie_pct": 53.54,
+          "tok_s": 40.36,
+          "linie": 511,
+          "tokeny_myslenia": 4857,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 16,
+            "total": 29,
+            "failed": [
+              "drawsClick",
+              "drawsDrag",
+              "fill",
+              "exportPng"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-pi_r1/pixel-check.json",
+            "grader_passed": 16,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r1-pi_muse-glimmer_bare_pi",
+          "powtorzenie": 1,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-pi_r1/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-pi_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-pi_r1/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-pi_r1/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-pi_r1/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-pi_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 65536,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "PI · MUSE GLIMMER",
+          "kolor": "#a3e635",
+          "grupa": "muse-pi"
+        },
+        {
+          "bieg": "muse-opencode_r2",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "opencode",
+          "sekundy": 310.37,
+          "tokeny": 11775,
+          "myslenie_pct": 32.95,
+          "tok_s": 37.94,
+          "linie": 685,
+          "tokeny_myslenia": 3880,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 14,
+            "total": 29,
+            "failed": [
+              "noJsErrors",
+              "sizeClears",
+              "drawsClick",
+              "drawsDrag",
+              "pencil",
+              "eraser",
+              "fill",
+              "fillLarge",
+              "eyedropper",
+              "undoShortcut",
+              "redoShortcut",
+              "undoDepth20",
+              "dragIsOneStep",
+              "persists",
+              "clearConfirms"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-opencode_r2/pixel-check.json",
+            "grader_passed": 14,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-opencode_muse-glimmer_bare",
+          "powtorzenie": 2,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-opencode_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-opencode_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-opencode_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-opencode_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-opencode_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-opencode_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 65536,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "opencode 1.18.31",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OPENCODE · MUSE GLIMMER",
+          "kolor": "#f472b6",
+          "grupa": "muse-opencode"
+        },
+        {
+          "bieg": "muse-omp_r3",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "omp",
+          "sekundy": 192.42,
+          "tokeny": 6643,
+          "myslenie_pct": 7.12,
+          "tok_s": 34.52,
+          "linie": 568,
+          "tokeny_myslenia": 473,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 28,
+            "total": 29,
+            "failed": [
+              "undoDepth20"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-omp_r3/pixel-check.json",
+            "grader_passed": 28,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r3-omp_muse-glimmer_bare_omp",
+          "powtorzenie": 3,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-omp_r3/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-omp_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-omp_r3/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-omp_r3/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-omp_r3/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-omp_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 64000,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "omp 18.2.6",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OH-MY-PI · MUSE GLIMMER",
+          "kolor": "#f87171",
+          "grupa": "muse-omp"
+        },
+        {
+          "bieg": "muse-nanocoder_r1",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "nanocoder",
+          "sekundy": 185.84,
+          "tokeny": 7179,
+          "myslenie_pct": 8.52,
+          "tok_s": 42.1,
+          "linie": 599,
+          "tokeny_myslenia": 612,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 27,
+            "total": 29,
+            "failed": [
+              "checkerboard",
+              "undoDepth20"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-nanocoder_r1/pixel-check.json",
+            "grader_passed": 27,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r1-nanocoder_muse-glimmer_bare_nanocoder",
+          "powtorzenie": 1,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-nanocoder_r1/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-nanocoder_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-nanocoder_r1/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/20-k3-harnessy/muse-nanocoder_r1/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-nanocoder_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "nanocoder 1.30.0",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "NANOCODER · MUSE GLIMMER",
+          "kolor": "#2dd4bf",
+          "grupa": "muse-nanocoder"
+        }
+      ],
+      "measurements": [
+        {
+          "bieg": "qwen-pi_r1",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 2201.1,
+          "tokeny": 68277,
+          "myslenie_pct": 67.64,
+          "tok_s": 31.02,
+          "linie": 809,
+          "tokeny_myslenia": 46180,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 29,
+            "total": 29,
+            "failed": [],
+            "plik": "episodes/20-k3-harnessy/qwen-pi_r1/pixel-check.json",
+            "grader_passed": 29,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r1-pi_qwen3.8-27b_bare_pi",
+          "powtorzenie": 1,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-pi_r1/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-pi_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-pi_r1/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/20-k3-harnessy/qwen-pi_r1/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-pi_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "PI · QWEN3.8 27B",
+          "kolor": "#a3e635",
+          "grupa": "qwen-pi"
+        },
+        {
+          "bieg": "qwen-pi_r2",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 1586.26,
+          "tokeny": 59689,
+          "myslenie_pct": 70.8,
+          "tok_s": 37.63,
+          "linie": 812,
+          "tokeny_myslenia": 42257,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 29,
+            "total": 29,
+            "failed": [],
+            "plik": "episodes/20-k3-harnessy/qwen-pi_r2/pixel-check.json",
+            "grader_passed": 29,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-pi_qwen3.8-27b_bare_pi",
+          "powtorzenie": 2,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-pi_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-pi_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-pi_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-pi_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-pi_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-pi_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "PI · QWEN3.8 27B",
+          "kolor": "#a3e635",
+          "grupa": "qwen-pi"
+        },
+        {
+          "bieg": "qwen-pi_r3",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 1957.42,
+          "tokeny": 70451,
+          "myslenie_pct": 61.83,
+          "tok_s": 35.99,
+          "linie": 953,
+          "tokeny_myslenia": 43559,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 28,
+            "total": 29,
+            "failed": [
+              "checkerboard"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-pi_r3/pixel-check.json",
+            "grader_passed": 28,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r3-pi_qwen3.8-27b_bare_pi",
+          "powtorzenie": 3,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-pi_r3/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-pi_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-pi_r3/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-pi_r3/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-pi_r3/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-pi_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "PI · QWEN3.8 27B",
+          "kolor": "#a3e635",
+          "grupa": "qwen-pi"
+        },
+        {
+          "bieg": "qwen-opencode_r1",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "opencode",
+          "sekundy": 2208.77,
+          "tokeny": 74361,
+          "myslenie_pct": 68.8,
+          "tok_s": 33.67,
+          "linie": 876,
+          "tokeny_myslenia": 51162,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 28,
+            "total": 29,
+            "failed": [
+              "noLibraries"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-opencode_r1/pixel-check.json",
+            "grader_passed": 28,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r1-opencode_qwen3.8-27b_bare",
+          "powtorzenie": 1,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-opencode_r1/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-opencode_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-opencode_r1/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-opencode_r1/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-opencode_r1/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-opencode_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "opencode 1.18.31",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OPENCODE · QWEN3.8 27B",
+          "kolor": "#f472b6",
+          "grupa": "qwen-opencode"
+        },
+        {
+          "bieg": "qwen-opencode_r2",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "opencode",
+          "sekundy": 1331.47,
+          "tokeny": 50517,
+          "myslenie_pct": 71.84,
+          "tok_s": 37.94,
+          "linie": 761,
+          "tokeny_myslenia": 36290,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 21,
+            "total": 29,
+            "failed": [
+              "noJsErrors",
+              "sizeClears",
+              "undoShortcut",
+              "redoShortcut",
+              "undoDepth20",
+              "dragIsOneStep",
+              "exportPng",
+              "persists"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-opencode_r2/pixel-check.json",
+            "grader_passed": 21,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-opencode_qwen3.8-27b_bare",
+          "powtorzenie": 2,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-opencode_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-opencode_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-opencode_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-opencode_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-opencode_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-opencode_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "opencode 1.18.31",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OPENCODE · QWEN3.8 27B",
+          "kolor": "#f472b6",
+          "grupa": "qwen-opencode"
+        },
+        {
+          "bieg": "qwen-opencode_r3",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "opencode",
+          "sekundy": 742.8,
+          "tokeny": 31968,
+          "myslenie_pct": 61.72,
+          "tok_s": 43.04,
+          "linie": 744,
+          "tokeny_myslenia": 19731,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 29,
+            "total": 29,
+            "failed": [],
+            "plik": "episodes/20-k3-harnessy/qwen-opencode_r3/pixel-check.json",
+            "grader_passed": 29,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r3-opencode_qwen3.8-27b_bare",
+          "powtorzenie": 3,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-opencode_r3/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-opencode_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-opencode_r3/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-opencode_r3/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-opencode_r3/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-opencode_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "opencode 1.18.31",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OPENCODE · QWEN3.8 27B",
+          "kolor": "#f472b6",
+          "grupa": "qwen-opencode"
+        },
+        {
+          "bieg": "qwen-omp_r1",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "omp",
+          "sekundy": 1663.25,
+          "tokeny": 55433,
+          "myslenie_pct": 61.14,
+          "tok_s": 33.33,
+          "linie": 827,
+          "tokeny_myslenia": 33889,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 28,
+            "total": 29,
+            "failed": [
+              "clearConfirms"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-omp_r1/pixel-check.json",
+            "grader_passed": 28,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r1-omp_qwen3.8-27b_bare_omp",
+          "powtorzenie": 1,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-omp_r1/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-omp_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-omp_r1/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-omp_r1/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-omp_r1/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-omp_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 64000,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "omp 18.2.6",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OH-MY-PI · QWEN3.8 27B",
+          "kolor": "#f87171",
+          "grupa": "qwen-omp"
+        },
+        {
+          "bieg": "qwen-omp_r2",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "omp",
+          "sekundy": 1131.26,
+          "tokeny": 41598,
+          "myslenie_pct": 78.6,
+          "tok_s": 36.77,
+          "linie": 910,
+          "tokeny_myslenia": 32697,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 25,
+            "total": 29,
+            "failed": [
+              "toolbarActive",
+              "eraser",
+              "fill",
+              "eyedropper"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-omp_r2/pixel-check.json",
+            "grader_passed": 25,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-omp_qwen3.8-27b_bare_omp",
+          "powtorzenie": 2,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-omp_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-omp_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-omp_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-omp_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-omp_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-omp_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 64000,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "omp 18.2.6",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OH-MY-PI · QWEN3.8 27B",
+          "kolor": "#f87171",
+          "grupa": "qwen-omp"
+        },
+        {
+          "bieg": "qwen-omp_r3",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "omp",
+          "sekundy": 984.5,
+          "tokeny": 36885,
+          "myslenie_pct": 71.94,
+          "tok_s": 37.47,
+          "linie": 761,
+          "tokeny_myslenia": 26535,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 26,
+            "total": 29,
+            "failed": [
+              "undoShortcut",
+              "redoShortcut",
+              "dragIsOneStep"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-omp_r3/pixel-check.json",
+            "grader_passed": 26,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r3-omp_qwen3.8-27b_bare_omp",
+          "powtorzenie": 3,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-omp_r3/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-omp_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-omp_r3/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-omp_r3/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-omp_r3/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-omp_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 64000,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "omp 18.2.6",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OH-MY-PI · QWEN3.8 27B",
+          "kolor": "#f87171",
+          "grupa": "qwen-omp"
+        },
+        {
+          "bieg": "qwen-nanocoder_r1",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "nanocoder",
+          "sekundy": 1731.72,
+          "tokeny": 61722,
+          "myslenie_pct": 59.87,
+          "tok_s": 37.0,
+          "linie": 934,
+          "tokeny_myslenia": 36954,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 24,
+            "total": 29,
+            "failed": [
+              "fill",
+              "undoDepth20",
+              "dragIsOneStep",
+              "clearConfirms",
+              "crisp"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-nanocoder_r1/pixel-check.json",
+            "grader_passed": 24,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r1-nanocoder_qwen3.8-27b_bare_nanocoder",
+          "powtorzenie": 1,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-nanocoder_r1/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-nanocoder_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-nanocoder_r1/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-nanocoder_r1/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-nanocoder_r1/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-nanocoder_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "nanocoder 1.30.0",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "NANOCODER · QWEN3.8 27B",
+          "kolor": "#2dd4bf",
+          "grupa": "qwen-nanocoder"
+        },
+        {
+          "bieg": "qwen-nanocoder_r2",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "nanocoder",
+          "sekundy": 1967.07,
+          "tokeny": 69953,
+          "myslenie_pct": 67.44,
+          "tok_s": 40.0,
+          "linie": 939,
+          "tokeny_myslenia": 47173,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 24,
+            "total": 29,
+            "failed": [
+              "noJsErrors",
+              "sizeClears",
+              "checkerboard",
+              "exportPng",
+              "persists"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-nanocoder_r2/pixel-check.json",
+            "grader_passed": 24,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-nanocoder_qwen3.8-27b_bare_nanocoder",
+          "powtorzenie": 2,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-nanocoder_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-nanocoder_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-nanocoder_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-nanocoder_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-nanocoder_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-nanocoder_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "nanocoder 1.30.0",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "NANOCODER · QWEN3.8 27B",
+          "kolor": "#2dd4bf",
+          "grupa": "qwen-nanocoder"
+        },
+        {
+          "bieg": "qwen-nanocoder_r3",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "nanocoder",
+          "sekundy": 3151.81,
+          "tokeny": 92378,
+          "myslenie_pct": 72.86,
+          "tok_s": 33.0,
+          "linie": 879,
+          "tokeny_myslenia": 67307,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 26,
+            "total": 29,
+            "failed": [
+              "gridToggle",
+              "pencil",
+              "recentColors"
+            ],
+            "plik": "episodes/20-k3-harnessy/qwen-nanocoder_r3/pixel-check.json",
+            "grader_passed": 26,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r3-nanocoder_qwen3.8-27b_bare_nanocoder",
+          "powtorzenie": 3,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/qwen-nanocoder_r3/index.html",
+          "zrzut": "episodes/20-k3-harnessy/qwen-nanocoder_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/qwen-nanocoder_r3/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/qwen-nanocoder_r3/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/qwen-nanocoder_r3/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/qwen-nanocoder_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "nanocoder 1.30.0",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "NANOCODER · QWEN3.8 27B",
+          "kolor": "#2dd4bf",
+          "grupa": "qwen-nanocoder"
+        },
+        {
+          "bieg": "muse-pi_r1",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 224.74,
+          "tokeny": 9071,
+          "myslenie_pct": 53.54,
+          "tok_s": 40.36,
+          "linie": 511,
+          "tokeny_myslenia": 4857,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 16,
+            "total": 29,
+            "failed": [
+              "drawsClick",
+              "drawsDrag",
+              "fill",
+              "exportPng"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-pi_r1/pixel-check.json",
+            "grader_passed": 16,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r1-pi_muse-glimmer_bare_pi",
+          "powtorzenie": 1,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-pi_r1/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-pi_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-pi_r1/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-pi_r1/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-pi_r1/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-pi_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 65536,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "PI · MUSE GLIMMER",
+          "kolor": "#a3e635",
+          "grupa": "muse-pi"
+        },
+        {
+          "bieg": "muse-pi_r2",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 176.2,
+          "tokeny": 7115,
+          "myslenie_pct": 34.52,
+          "tok_s": 40.38,
+          "linie": 500,
+          "tokeny_myslenia": 2456,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 28,
+            "total": 29,
+            "failed": [
+              "fill"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-pi_r2/pixel-check.json",
+            "grader_passed": 28,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-pi_muse-glimmer_bare_pi",
+          "powtorzenie": 2,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-pi_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-pi_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-pi_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-pi_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-pi_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-pi_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 65536,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "PI · MUSE GLIMMER",
+          "kolor": "#a3e635",
+          "grupa": "muse-pi"
+        },
+        {
+          "bieg": "muse-pi_r3",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 256.68,
+          "tokeny": 10513,
+          "myslenie_pct": 62.54,
+          "tok_s": 40.96,
+          "linie": 425,
+          "tokeny_myslenia": 6575,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 28,
+            "total": 29,
+            "failed": [
+              "persists"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-pi_r3/pixel-check.json",
+            "grader_passed": 28,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r3-pi_muse-glimmer_bare_pi",
+          "powtorzenie": 3,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-pi_r3/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-pi_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-pi_r3/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/20-k3-harnessy/muse-pi_r3/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-pi_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 65536,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "PI · MUSE GLIMMER",
+          "kolor": "#a3e635",
+          "grupa": "muse-pi"
+        },
+        {
+          "bieg": "muse-opencode_r1",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "opencode",
+          "sekundy": 318.19,
+          "tokeny": 12420,
+          "myslenie_pct": 52.83,
+          "tok_s": 39.03,
+          "linie": 569,
+          "tokeny_myslenia": 6562,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 29,
+            "total": 29,
+            "failed": [],
+            "plik": "episodes/20-k3-harnessy/muse-opencode_r1/pixel-check.json",
+            "grader_passed": 29,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r1-opencode_muse-glimmer_bare",
+          "powtorzenie": 1,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-opencode_r1/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-opencode_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-opencode_r1/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-opencode_r1/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-opencode_r1/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-opencode_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 65536,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "opencode 1.18.31",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OPENCODE · MUSE GLIMMER",
+          "kolor": "#f472b6",
+          "grupa": "muse-opencode"
+        },
+        {
+          "bieg": "muse-opencode_r2",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "opencode",
+          "sekundy": 310.37,
+          "tokeny": 11775,
+          "myslenie_pct": 32.95,
+          "tok_s": 37.94,
+          "linie": 685,
+          "tokeny_myslenia": 3880,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 14,
+            "total": 29,
+            "failed": [
+              "noJsErrors",
+              "sizeClears",
+              "drawsClick",
+              "drawsDrag",
+              "pencil",
+              "eraser",
+              "fill",
+              "fillLarge",
+              "eyedropper",
+              "undoShortcut",
+              "redoShortcut",
+              "undoDepth20",
+              "dragIsOneStep",
+              "persists",
+              "clearConfirms"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-opencode_r2/pixel-check.json",
+            "grader_passed": 14,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-opencode_muse-glimmer_bare",
+          "powtorzenie": 2,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-opencode_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-opencode_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-opencode_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-opencode_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-opencode_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-opencode_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 65536,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "opencode 1.18.31",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OPENCODE · MUSE GLIMMER",
+          "kolor": "#f472b6",
+          "grupa": "muse-opencode"
+        },
+        {
+          "bieg": "muse-opencode_r3",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "opencode",
+          "sekundy": 279.53,
+          "tokeny": 10691,
+          "myslenie_pct": 26.64,
+          "tok_s": 38.25,
+          "linie": 775,
+          "tokeny_myslenia": 2848,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 27,
+            "total": 29,
+            "failed": [
+              "checkerboard",
+              "undoDepth20"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-opencode_r3/pixel-check.json",
+            "grader_passed": 27,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r3-opencode_muse-glimmer_bare",
+          "powtorzenie": 3,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": true,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-opencode_r3/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-opencode_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-opencode_r3/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-opencode_r3/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-opencode_r3/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-opencode_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 65536,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "opencode 1.18.31",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OPENCODE · MUSE GLIMMER",
+          "kolor": "#f472b6",
+          "grupa": "muse-opencode"
+        },
+        {
+          "bieg": "muse-omp_r1",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "omp",
+          "sekundy": 189.8,
+          "tokeny": 6704,
+          "myslenie_pct": 18.23,
+          "tok_s": 35.32,
+          "linie": 490,
+          "tokeny_myslenia": 1222,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 29,
+            "total": 29,
+            "failed": [],
+            "plik": "episodes/20-k3-harnessy/muse-omp_r1/pixel-check.json",
+            "grader_passed": 29,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r1-omp_muse-glimmer_bare_omp",
+          "powtorzenie": 1,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-omp_r1/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-omp_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-omp_r1/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-omp_r1/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-omp_r1/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-omp_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 64000,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "omp 18.2.6",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OH-MY-PI · MUSE GLIMMER",
+          "kolor": "#f87171",
+          "grupa": "muse-omp"
+        },
+        {
+          "bieg": "muse-omp_r2",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "omp",
+          "sekundy": 232.14,
+          "tokeny": 8373,
+          "myslenie_pct": 21.95,
+          "tok_s": 36.07,
+          "linie": 548,
+          "tokeny_myslenia": 1838,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 11,
+            "total": 29,
+            "failed": [
+              "noJsErrors",
+              "sizeClears",
+              "gridToggle",
+              "checkerboard",
+              "drawsClick",
+              "drawsDrag",
+              "pencil",
+              "eraser",
+              "fill",
+              "fillLarge",
+              "eyedropper",
+              "undoShortcut",
+              "redoShortcut",
+              "undoDepth20",
+              "dragIsOneStep",
+              "exportPng",
+              "persists",
+              "clearConfirms"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-omp_r2/pixel-check.json",
+            "grader_passed": 11,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-omp_muse-glimmer_bare_omp",
+          "powtorzenie": 2,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-omp_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-omp_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-omp_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-omp_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-omp_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-omp_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 64000,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "omp 18.2.6",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OH-MY-PI · MUSE GLIMMER",
+          "kolor": "#f87171",
+          "grupa": "muse-omp"
+        },
+        {
+          "bieg": "muse-omp_r3",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "omp",
+          "sekundy": 192.42,
+          "tokeny": 6643,
+          "myslenie_pct": 7.12,
+          "tok_s": 34.52,
+          "linie": 568,
+          "tokeny_myslenia": 473,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 28,
+            "total": 29,
+            "failed": [
+              "undoDepth20"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-omp_r3/pixel-check.json",
+            "grader_passed": 28,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r3-omp_muse-glimmer_bare_omp",
+          "powtorzenie": 3,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-omp_r3/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-omp_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-omp_r3/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-omp_r3/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-omp_r3/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-omp_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": 64000,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "omp 18.2.6",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "OH-MY-PI · MUSE GLIMMER",
+          "kolor": "#f87171",
+          "grupa": "muse-omp"
+        },
+        {
+          "bieg": "muse-nanocoder_r1",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "nanocoder",
+          "sekundy": 185.84,
+          "tokeny": 7179,
+          "myslenie_pct": 8.52,
+          "tok_s": 42.1,
+          "linie": 599,
+          "tokeny_myslenia": 612,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 27,
+            "total": 29,
+            "failed": [
+              "checkerboard",
+              "undoDepth20"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-nanocoder_r1/pixel-check.json",
+            "grader_passed": 27,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r1-nanocoder_muse-glimmer_bare_nanocoder",
+          "powtorzenie": 1,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-nanocoder_r1/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-nanocoder_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-nanocoder_r1/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/20-k3-harnessy/muse-nanocoder_r1/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-nanocoder_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "nanocoder 1.30.0",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "NANOCODER · MUSE GLIMMER",
+          "kolor": "#2dd4bf",
+          "grupa": "muse-nanocoder"
+        },
+        {
+          "bieg": "muse-nanocoder_r2",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "nanocoder",
+          "sekundy": 240.82,
+          "tokeny": 9449,
+          "myslenie_pct": 29.21,
+          "tok_s": 42.5,
+          "linie": 498,
+          "tokeny_myslenia": 2760,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 22,
+            "total": 29,
+            "failed": [
+              "noJsErrors",
+              "sizes",
+              "sizeConfirms",
+              "sizeClears",
+              "fill",
+              "undoDepth20"
+            ],
+            "plik": "episodes/20-k3-harnessy/muse-nanocoder_r2/pixel-check.json",
+            "grader_passed": 22,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r2-nanocoder_muse-glimmer_bare_nanocoder",
+          "powtorzenie": 2,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-nanocoder_r2/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-nanocoder_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-nanocoder_r2/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-nanocoder_r2/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-nanocoder_r2/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-nanocoder_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "nanocoder 1.30.0",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "NANOCODER · MUSE GLIMMER",
+          "kolor": "#2dd4bf",
+          "grupa": "muse-nanocoder"
+        },
+        {
+          "bieg": "muse-nanocoder_r3",
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "harness": "nanocoder",
+          "sekundy": 185.8,
+          "tokeny": 7219,
+          "myslenie_pct": 39.84,
+          "tok_s": 41.7,
+          "linie": 452,
+          "tokeny_myslenia": 2876,
+          "efekty": null,
+          "effort_zadany": null,
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": null,
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": {
+            "passed": 29,
+            "total": 29,
+            "failed": [],
+            "plik": "episodes/20-k3-harnessy/muse-nanocoder_r3/pixel-check.json",
+            "grader_passed": 29,
+            "sprawdzone_recznie": []
+          },
+          "source_run": "k3-r3-nanocoder_muse-glimmer_bare_nanocoder",
+          "powtorzenie": 3,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/20-k3-harnessy/muse-nanocoder_r3/index.html",
+          "zrzut": "episodes/20-k3-harnessy/muse-nanocoder_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/20-k3-harnessy/muse-nanocoder_r3/screenshot-390.png",
+          "zrzut_390_kadr": "episodes/20-k3-harnessy/muse-nanocoder_r3/preview-390.png",
+          "metrics": "episodes/20-k3-harnessy/muse-nanocoder_r3/metrics.json",
+          "prompt": "episodes/20-k3-harnessy/muse-nanocoder_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "meta/muse-glimmer",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 131072,
+            "kv_cache": {
+              "value": "K f16 / V f16 (LM Studio default)",
+              "source": "rig model settings read 2026-09-21 18:20 (seria/pomiary/ustawienia-modeli-2026-09-21.json); K/V unchanged on the rig until 2026-09-26; not logged by this run"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "nanocoder 1.30.0",
+            "effort": null,
+            "rules": null
+          },
+          "etykieta": "NANOCODER · MUSE GLIMMER",
+          "kolor": "#2dd4bf",
+          "grupa": "muse-nanocoder"
+        }
+      ],
+      "cohorts": [
+        {
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "n": 3,
+          "kod": "qwen-pi",
+          "etykieta": "PI · QWEN3.8 27B",
+          "kolor": "#a3e635",
+          "n_w_badaniu": 3,
+          "wybor": null,
+          "reprezentant": "qwen-pi_r3",
+          "reprezentant_powod": null
+        },
+        {
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "n": 3,
+          "kod": "qwen-opencode",
+          "etykieta": "OPENCODE · QWEN3.8 27B",
+          "kolor": "#f472b6",
+          "n_w_badaniu": 3,
+          "wybor": null,
+          "reprezentant": "qwen-opencode_r2",
+          "reprezentant_powod": null
+        },
+        {
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "n": 3,
+          "kod": "qwen-omp",
+          "etykieta": "OH-MY-PI · QWEN3.8 27B",
+          "kolor": "#f87171",
+          "n_w_badaniu": 3,
+          "wybor": null,
+          "reprezentant": "qwen-omp_r2",
+          "reprezentant_powod": null
+        },
+        {
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "n": 3,
+          "kod": "qwen-nanocoder",
+          "etykieta": "NANOCODER · QWEN3.8 27B",
+          "kolor": "#2dd4bf",
+          "n_w_badaniu": 3,
+          "wybor": null,
+          "reprezentant": "qwen-nanocoder_r2",
+          "reprezentant_powod": null
+        },
+        {
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "n": 3,
+          "kod": "muse-pi",
+          "etykieta": "PI · MUSE GLIMMER",
+          "kolor": "#a3e635",
+          "n_w_badaniu": 3,
+          "wybor": null,
+          "reprezentant": "muse-pi_r1",
+          "reprezentant_powod": null
+        },
+        {
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "n": 3,
+          "kod": "muse-opencode",
+          "etykieta": "OPENCODE · MUSE GLIMMER",
+          "kolor": "#f472b6",
+          "n_w_badaniu": 3,
+          "wybor": null,
+          "reprezentant": "muse-opencode_r2",
+          "reprezentant_powod": null
+        },
+        {
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "n": 3,
+          "kod": "muse-omp",
+          "etykieta": "OH-MY-PI · MUSE GLIMMER",
+          "kolor": "#f87171",
+          "n_w_badaniu": 3,
+          "wybor": null,
+          "reprezentant": "muse-omp_r3",
+          "reprezentant_powod": null
+        },
+        {
+          "model": "meta/muse-glimmer",
+          "wariant": "bare",
+          "n": 3,
+          "kod": "muse-nanocoder",
+          "etykieta": "NANOCODER · MUSE GLIMMER",
+          "kolor": "#2dd4bf",
+          "n_w_badaniu": 3,
+          "wybor": null,
+          "reprezentant": "muse-nanocoder_r1",
+          "reprezentant_powod": null
+        }
+      ],
+      "date": "2026-09-21",
+      "social_card": "episodes/20-k3-harnessy/card.jpg"
     },
     {
       "published": "2026-11-11",

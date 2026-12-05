@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Pixel Art Editor</title>
+<style>
+  :root {
+    --bg: #16171c;
+    --panel: #1e2026;
+    --panel-2: #262932;
+    --border: #323644;
+    --text: #e9ebf1;
+    --muted: #98a0b3;
+    --accent: #2f9bff;
+    --accent-soft: rgba(47, 155, 255, 0.16);
+    --accent-text: #cfe6ff;
+    --danger: #ff5d5d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 28px 20px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .app {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 1040px;
+  }
+
+  /* ---------- left panel ---------- */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    width: 240px;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .panel h1 { font-size: 15px; margin: 0; letter-spacing: 0.2px; }
+  .panel h1 small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+
+  .section { display: flex; flex-direction: column; gap: 8px; }
+  .section > .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  button {
+    font: inherit;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:hover { border-color: #4a5065; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button:disabled:hover { border-color: var(--border); }
+  button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+
+  .icon {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: 0 0 auto;
+  }
+
+  /* ---------- colors ---------- */
+  .color-row { display: flex; align-items: center; gap: 8px; }
+  input[type="color"] {
+    width: 40px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+    padding: 2px;
+    cursor: pointer;
+  }
+  .chip {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #ff004d;
+  }
+  .hex {
+    color: var(--muted);
+    font-size: 12px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+  .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+  .swatch {
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    border-radius: 5px;
+    border: 1px solid rgba(0, 0, 0, 0.45);
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .recent { display: flex; gap: 5px; flex-wrap: wrap; min-height: 26px; align-items: center; }
+  .recent .swatch { width: 24px; height: 24px; aspect-ratio: auto; }
+  .recent .empty { color: var(--muted); font-size: 12px; }
+
+  /* ---------- canvas ---------- */
+  .canvas-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  canvas {
+    width: min(480px, calc(100vw - 120px));
+    aspect-ratio: 1;
+    display: block;
+    border: 1px solid #0b0c10;
+    border-radius: 4px;
+    cursor: crosshair;
+    touch-action: none;
+    image-rendering: pixelated; /* keep edges crisp if the browser scales the canvas */
+    background: #fff;
+  }
+  .canvas-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(480px, calc(100vw - 120px));
+  }
+  .check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; font-size: 13px; }
+  .check input { accent-color: var(--accent); cursor: pointer; }
+  .coords {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+  .actions button.danger { color: #ffb1b1; }
+  .actions button.danger:hover { border-color: var(--danger); }
+  .hint { color: var(--muted); font-size: 11px; text-align: center; margin: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="panel">
+    <h1>Pixel Art Editor<small>Draw, fill &amp; export &mdash; saved locally</small></h1>
+
+    <div class="section">
+      <span class="label">Tools</span>
+      <div class="btn-row">
+        <button class="tool-btn active" data-tool="pencil" title="Pencil (P)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>Pencil
+        </button>
+        <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M8 21h12"/><path d="M13.5 4.5l6 6L11 19H7.5l-3-3 9-11.5z"/></svg>Eraser
+        </button>
+        <button class="tool-btn" data-tool="fill" title="Fill bucket (F)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l5.5 5.5a7.5 7.5 0 1 1-11 0L12 3z"/></svg>Fill
+        </button>
+        <button class="tool-btn" data-tool="eyedropper" title="Eyedropper (I)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="m2 22 1-1"/><path d="M14.5 5.5 18.5 9.5"/><path d="m15.5 4.5 4 4L8 20l-4 1 1-4L15.5 4.5z"/></svg>Eyedrop
+        </button>
+      </div>
+    </div>
+
+    <div class="section">
+      <span class="label">Color</span>
+      <div class="color-row">
+        <input type="color" id="colorPicker" value="#ff004d" title="Pick a custom color">
+        <span class="chip" id="chip" title="Current color"></span>
+        <span class="hex" id="hexLabel">#ff004d</span>
+      </div>
+      <div class="swatches" id="palette"></div>
+    </div>
+
+    <div class="section">
+      <span class="label">Recent colors</span>
+      <div class="recent" id="recent"></div>
+    </div>
+
+    <div class="section">
+      <span class="label">Grid size</span>
+      <div class="btn-row">
+        <button class="size-btn active" data-size="16">16&times;16</button>
+        <button class="size-btn" data-size="32">32&times;32</button>
+        <button class="size-btn" data-size="64">64&times;64</button>
+      </div>
+    </div>
+
+    <div class="section actions">
+      <span class="label">Actions</span>
+      <div class="btn-row">
+        <button id="undoBtn" title="Undo (Ctrl/Cmd+Z)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>Undo
+        </button>
+        <button id="redoBtn" title="Redo (Ctrl/Cmd+Shift+Z)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 15-6.7L21 13"/></svg>Redo
+        </button>
+      </div>
+      <div class="btn-row">
+        <button class="danger" id="clearBtn" title="Clear the canvas">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>Clear
+        </button>
+        <button id="downloadBtn" title="Download as PNG (10&times; scale)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>PNG
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="canvas-wrap">
+    <canvas id="canvas" width="512" height="512"></canvas>
+    <div class="canvas-bar">
+      <label class="check"><input type="checkbox" id="gridToggle" checked> Show grid</label>
+      <span class="coords" id="coords">&ndash;</span>
+    </div>
+    <p class="hint">Click or drag to paint &middot; Ctrl/Cmd+Z undo &middot; Ctrl/Cmd+Shift+Z redo &middot; P / E / F / I switch tools</p>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+
+/* ============================== Configuration ============================== */
+
+const DISPLAY = 512;              // fixed internal canvas resolution in px
+const SIZES = [16, 32, 64];       // supported grid sizes (512 is divisible by all)
+const MAX_HISTORY = 50;           // undo/redo depth (spec requires at least 20)
+const RECENT_MAX = 8;             // length of the recent-colors strip
+const EXPORT_SCALE = 10;          // one art pixel becomes a 10x10 block on export
+const STORAGE_KEY = "pixel-art-editor-v1";
+
+// 16-swatch preset palette (PICO-8 inspired)
+const PALETTE = [
+  "#000000", "#1d2b53", "#7e2553", "#008751", "#ab5236", "#5f574f", "#c2c3c7", "#fff1e8",
+  "#ff004d", "#ffa300", "#ffec27", "#00e436", "#29adff", "#83769c", "#ff77a8", "#ffccaa"
+];
+
+/* ============================== State ============================== */
+
+let gridSize = 16;
+let pixels = new Array(gridSize * gridSize).fill(null); // flat array: null = transparent, else "#rrggbb"
+let tool = "pencil";
+let currentColor = "#ff004d";
+let showGrid = true;
+let recent = [];                  // most recently used colors, newest first
+
+let undoStack = [];               // snapshots of `pixels` (taken BEFORE each change)
+let redoStack = [];
+
+let drawing = false;              // true while a pencil/eraser stroke is in progress
+let lastCell = null;              // last painted cell, used for drag line interpolation
+let strokeColor = null;           // color being applied by the in-progress stroke
+
+/* ============================== DOM refs ============================== */
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const colorPicker = document.getElementById("colorPicker");
+const chip = document.getElementById("chip");
+const hexLabel = document.getElementById("hexLabel");
+const paletteEl = document.getElementById("palette");
+const recentEl = document.getElementById("recent");
+const coordsEl = document.getElementById("coords");
+const gridToggle = document.getElementById("gridToggle");
+const undoBtn = document.getElementById("undoBtn");
+const redoBtn = document.getElementById("redoBtn");
+const clearBtn = document.getElementById("clearBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const toolBtns = Array.from(document.querySelectorAll(".tool-btn"));
+const sizeBtns = Array.from(document.querySelectorAll(".size-btn"));
+
+/* ============================== Helpers ============================== */
+
+const idx = (c, r) => r * gridSize + c;
+
+/* ------------------------------ Rendering ------------------------------ */
+
+// The checkerboard background is static for a given grid size, so render it
+// once to an offscreen canvas and reuse it on every frame (keeps drags smooth).
+let checkerCache = null;
+function getChecker(size) {
+  if (checkerCache && checkerCache.size === size) return checkerCache.canvas;
+  const off = document.createElement("canvas");
+  off.width = DISPLAY;
+  off.height = DISPLAY;
+  const g = off.getContext("2d");
+  const cell = DISPLAY / size;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      g.fillStyle = (r + c) % 2 === 0 ? "#f7f7fa" : "#e2e2e8"; // light checkerboard
+      g.fillRect(c * cell, r * cell, cell, cell);
+    }
+  }
+  checkerCache = { size, canvas: off };
+  return off;
+}
+
+// Full redraw: checkerboard -> painted pixels -> optional grid lines.
+// All coordinates are integers, so pixel edges stay crisp (no anti-aliasing).
+function render() {
+  const cell = DISPLAY / gridSize;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, DISPLAY, DISPLAY);
+
+  ctx.drawImage(getChecker(gridSize), 0, 0);
+
+  for (let i = 0; i < pixels.length; i++) {
+    const color = pixels[i];
+    if (!color) continue; // transparent pixel: checkerboard shows through
+    ctx.fillStyle = color;
+    ctx.fillRect((i % gridSize) * cell, Math.floor(i / gridSize) * cell, cell, cell);
+  }
+
+  if (showGrid) {
+    ctx.fillStyle = "rgba(18, 20, 26, 0.18)"; // subtle 1px grid lines
+    for (let i = 1; i < gridSize; i++) {
+      ctx.fillRect(i * cell, 0, 1, DISPLAY);
+      ctx.fillRect(0, i * cell, DISPLAY, 1);
+    }
+  }
+}
+
+// Batch renders into animation frames so a fast drag doesn't over-draw.
+let renderQueued = false;
+function requestRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    render();
+  });
+}
+
+/* ------------------------------ Geometry ------------------------------ */
+
+// Map a pointer event to a grid cell (null if outside the canvas).
+function cellFromEvent(e) {
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0) return null;
+  const x = (e.clientX - rect.left) / rect.width * canvas.width;
+  const y = (e.clientY - rect.top) / rect.height * canvas.height;
+  const cell = canvas.width / gridSize;
+  const c = Math.floor(x / cell);
+  const r = Math.floor(y / cell);
+  return (c >= 0 && r >= 0 && c < gridSize && r < gridSize) ? { c, r } : null;
+}
+
+function updateCoords(e) {
+  const cell = cellFromEvent(e);
+  coordsEl.textContent = cell ? `(${cell.c}, ${cell.r})` : "\u2013";
+}
+
+// Bresenham-style line between two cells so fast drags don't leave gaps.
+function lineCells(c0, r0, c1, r1) {
+  const cells = [];
+  const dx = Math.abs(c1 - c0);
+  const dy = Math.abs(r1 - r0);
+  const sx = c0 < c1 ? 1 : -1;
+  const sy = r0 < r1 ? 1 : -1;
+  let err = dx - dy;
+  let c = c0, r = r0;
+  for (;;) {
+    cells.push([c, r]);
+    if (c === c1 && r === r1) break;
+    const e2 = 2 * err;
+    if (e2 > -dy) { err -= dy; c += sx; }
+    if (e2 < dx) { err += dx; r += sy; }
+  }
+  return cells;
+}
+
+/* ------------------------------ Flood fill ------------------------------ */
+
+// Iterative BFS flood fill (array-as-queue with a head pointer), so it can
+// never stack-overflow even when filling the entire 64x64 grid.
+function floodFill(startC, startR, fill) {
+  const target = pixels[idx(startC, startR)];
+  if (target === fill) return false; // filling with the same color: no-op
+
+  const queue = [startC, startR]; // flat queue of (col, row) pairs
+  let head = 0;
+  pixels[idx(startC, startR)] = fill;
+
+  const tryNeighbor = (nc, nr) => {
+    if (pixels[idx(nc, nr)] === target) {
+      pixels[idx(nc, nr)] = fill;
+      queue.push(nc, nr);
+    }
+  };
+
+  while (head < queue.length) {
+    const c = queue[head++];
+    const r = queue[head++];
+    if (c > 0)            tryNeighbor(c - 1, r);
+    if (c < gridSize - 1) tryNeighbor(c + 1, r);
+    if (r > 0)            tryNeighbor(c, r - 1);
+    if (r < gridSize - 1) tryNeighbor(c, r + 1);
+  }
+  return true;
+}
+
+/* ------------------------------ Undo / redo ------------------------------ */
+
+// Snapshot the current state BEFORE a change; one stroke = one snapshot.
+function pushUndo() {
+  undoStack.push(pixels.slice());
+  if (undoStack.length > MAX_HISTORY) undoStack.shift();
+  redoStack.length = 0; // a new action invalidates the redo branch
+  updateHistoryButtons();
+}
+
+function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(pixels.slice());
+  pixels = undoStack.pop();
+  render();
+  scheduleSave();
+  updateHistoryButtons();
+}
+
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(pixels.slice());
+  pixels = redoStack.pop();
+  render();
+  scheduleSave();
+  updateHistoryButtons();
+}
+
+function updateHistoryButtons() {
+  undoBtn.disabled = undoStack.length === 0;
+  redoBtn.disabled = redoStack.length === 0;
+}
+
+/* ------------------------------ Persistence ------------------------------ */
+
+// localStorage is cheap but we debounce anyway (color-picker 'input' fires a lot).
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 200);
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      v: 1,
+      gridSize,
+      pixels,
+      currentColor,
+      recent
+    }));
+  } catch (err) {
+    /* storage unavailable (e.g. private mode) - the editor still works */
+  }
+}
+
+function load() {
+  let data;
+  try {
+    data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  } catch (err) {
+    return; // no save or corrupted save: start fresh
+  }
+  if (!data || !SIZES.includes(data.gridSize)) return;
+  if (!Array.isArray(data.pixels) ||
+      data.pixels.length !== data.gridSize * data.gridSize ||
+      !data.pixels.every(p => p === null || typeof p === "string")) {
+    return;
+  }
+  gridSize = data.gridSize;
+  pixels = data.pixels;
+  if (typeof data.currentColor === "string" && /^#[0-9a-f]{6}$/i.test(data.currentColor)) {
+    currentColor = data.currentColor.toLowerCase();
+  }
+  if (Array.isArray(data.recent)) {
+    recent = data.recent.filter(c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c))
+                        .slice(0, RECENT_MAX);
+  }
+}
+
+window.addEventListener("beforeunload", save);
+
+/* ------------------------------ Export ------------------------------ */
+
+// Render the artwork to a new canvas at EXPORT_SCALE (10x) with transparency
+// preserved, then trigger a download of the PNG.
+function exportPNG() {
+  const out = document.createElement("canvas");
+  out.width = gridSize * EXPORT_SCALE;
+  out.height = gridSize * EXPORT_SCALE;
+  const g = out.getContext("2d");
+  for (let i = 0; i < pixels.length; i++) {
+    const color = pixels[i];
+    if (!color) continue; // transparent pixels stay transparent
+    g.fillStyle = color;
+    g.fillRect((i % gridSize) * EXPORT_SCALE,
+               Math.floor(i / gridSize) * EXPORT_SCALE,
+               EXPORT_SCALE, EXPORT_SCALE);
+  }
+  out.toBlob(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "pixel-art.png";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, "image/png");
+}
+
+/* ------------------------------ Colors & UI state ------------------------------ */
+
+function setColor(c) {
+  currentColor = c.toLowerCase();
+  colorPicker.value = currentColor;
+  hexLabel.textContent = currentColor;
+  chip.style.background = currentColor;
+  // highlight the matching preset swatch, if any
+  paletteEl.querySelectorAll(".swatch").forEach(el =>
+    el.classList.toggle("active", el.dataset.color === currentColor));
+  scheduleSave();
+}
+
+// Keep the 8 most recently used colors, newest first, no duplicates.
+function updateRecent(color) {
+  recent = [color, ...recent.filter(c => c !== color)].slice(0, RECENT_MAX);
+  renderRecent();
+  scheduleSave();
+}
+
+function makeSwatch(color) {
+  const b = document.createElement("button");
+  b.className = "swatch";
+  b.style.background = color;
+  b.dataset.color = color;
+  b.title = color;
+  b.addEventListener("click", () => {
+    setColor(color);
+    updateRecent(color); // picking a color counts as using it
+  });
+  return b;
+}
+
+function renderRecent() {
+  recentEl.innerHTML = "";
+  if (!recent.length) {
+    const span = document.createElement("span");
+    span.className = "empty";
+    span.textContent = "Colors you use will appear here";
+    recentEl.appendChild(span);
+    return;
+  }
+  for (const c of recent) recentEl.appendChild(makeSwatch(c));
+}
+
+function renderPalette() {
+  for (const c of PALETTE) paletteEl.appendChild(makeSwatch(c));
+}
+
+function setTool(t) {
+  tool = t;
+  toolBtns.forEach(b => b.classList.toggle("active", b.dataset.tool === tool));
+}
+
+function setGridSize(size) {
+  if (size === gridSize) return;
+  // Spec: switching sizes asks for confirmation and clears the drawing.
+  if (!confirm(`Switch the grid to ${size}\u00D7${size}?\nThis clears the current drawing.`)) return;
+  gridSize = size;
+  pixels = new Array(size * size).fill(null);
+  undoStack.length = 0;
+  redoStack.length = 0;
+  sizeBtns.forEach(b => b.classList.toggle("active", Number(b.dataset.size) === size));
+  updateHistoryButtons();
+  render();
+  scheduleSave();
+}
+
+function clearCanvas() {
+  if (!pixels.some(p => p !== null)) return; // nothing to clear
+  if (!confirm("Clear the entire canvas? You can still undo.")) return;
+  pushUndo();
+  pixels.fill(null);
+  render();
+  scheduleSave();
+}
+
+/* ============================== Pointer handling ============================== */
+
+// Pointer events cover mouse (and touch). Pointer capture keeps the stroke
+// attached to the canvas even when the pointer leaves its bounds mid-drag.
+canvas.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse" && e.button !== 0) return; // left button only
+  const cell = cellFromEvent(e);
+  if (!cell) return;
+  e.preventDefault();
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* no capture needed */ }
+
+  const i = idx(cell.c, cell.r);
+
+  // Eyedropper: pick the pixel's color and make it current.
+  // Transparent pixels are ignored so the current color is never clobbered.
+  if (tool === "eyedropper") {
+    const picked = pixels[i];
+    if (picked) setColor(picked);
+    return;
+  }
+
+  const fill = tool === "eraser" ? null : currentColor;
+
+  // Fill bucket: one discrete action, one undo step (skipped if no-op).
+  if (tool === "fill") {
+    if (pixels[i] !== fill) {
+      pushUndo();
+      floodFill(cell.c, cell.r, fill);
+      render();
+      scheduleSave();
+    }
+    return;
+  }
+
+  // Pencil / eraser: start a stroke. The whole drag is ONE undo step.
+  drawing = true;
+  strokeColor = fill;
+  lastCell = cell;
+  pushUndo();
+  pixels[i] = fill;
+  requestRender();
+});
+
+canvas.addEventListener("pointermove", e => {
+  updateCoords(e);
+  if (!drawing) return;
+  const cell = cellFromEvent(e);
+  if (!cell) return;
+  if (cell.c === lastCell.c && cell.r === lastCell.r) return;
+  // Paint along the line from the last cell so fast drags have no gaps.
+  for (const [c, r] of lineCells(lastCell.c, lastCell.r, cell.c, cell.r)) {
+    pixels[idx(c, r)] = strokeColor;
+  }
+  lastCell = cell;
+  requestRender();
+});
+
+function endStroke() {
+  if (!drawing) return;
+  drawing = false;
+  lastCell = null;
+  if (strokeColor !== null) updateRecent(strokeColor); // a painted stroke feeds the recent strip
+  else scheduleSave();
+  render();
+}
+
+canvas.addEventListener("pointerup", endStroke);
+canvas.addEventListener("pointercancel", endStroke);
+
+/* ============================== Controls & shortcuts ============================== */
+
+toolBtns.forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
+
+sizeBtns.forEach(b => b.addEventListener("click", () => setGridSize(Number(b.dataset.size))));
+
+undoBtn.addEventListener("click", undo);
+redoBtn.addEventListener("click", redo);
+clearBtn.addEventListener("click", clearCanvas);
+downloadBtn.addEventListener("click", exportPNG);
+
+gridToggle.addEventListener("change", () => {
+  showGrid = gridToggle.checked;
+  render();
+});
+
+// Live preview while the native picker is open...
+colorPicker.addEventListener("input", () => setColor(colorPicker.value));
+// ...and commit it to the recent strip when the user closes the picker.
+colorPicker.addEventListener("change", () => updateRecent(colorPicker.value));
+
+// Ctrl/Cmd+Z = undo, Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y = redo;
+// P / E / F / I switch tools when no modifier is held.
+window.addEventListener("keydown", e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod) {
+    const k = e.key.toLowerCase();
+    if (k === "z" && e.shiftKey)      { e.preventDefault(); redo(); }
+    else if (k === "z")               { e.preventDefault(); undo(); }
+    else if (k === "y")               { e.preventDefault(); redo(); }
+    return;
+  }
+  if (e.altKey || e.metaKey) return;
+  switch (e.key.toLowerCase()) {
+    case "p": setTool("pencil"); break;
+    case "e": setTool("eraser"); break;
+    case "f": setTool("fill"); break;
+    case "i": setTool("eyedropper"); break;
+  }
+});
+
+/* ============================== Init ============================== */
+
+load();                                          // restore drawing + settings
+sizeBtns.forEach(b => b.classList.toggle("active", Number(b.dataset.size) === gridSize));
+renderPalette();
+renderRecent();
+setColor(currentColor);                          // sync picker, chip, hex label
+setTool("pencil");
+updateHistoryButtons();
+render();
+</script>
+</body>
+</html>

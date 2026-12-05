@@ -9,6 +9,7 @@ Prompts and results from [PC Magik Lab](https://www.youtube.com/@PCMagikLab), a 
 | 23 | [Ponytail on Qwen3.8 27B: 6.6k–9.6k output tokens, no rules 8.1k–12.6k](episodes/23-ponytail-qwen38/README.md) | Pixel_Art_Editor | 9 | [YouTube](https://www.youtube.com/shorts/xCGpzBTdZgY) |
 | 22 | [Effort levels on Qwen3.8 27B: none 5–6 min, xhigh 24–27 min](episodes/22-effort-qwen38/README.md) | easy | 17 | [YouTube](https://www.youtube.com/shorts/uqdMHxV4fTA) |
 | 21 | [16 GB VRAM for Qwen3.8 27B? At 64k context it used 20.6–23.3 GB](episodes/21-okno-kv-qwen38/README.md) | Pixel_Art_Editor | 9 | [YouTube](https://www.youtube.com/shorts/jcQGUPrtWcA) |
+| 20 | [Best harness for a local LLM? Qwen3.8 27B: Pi 28–29 of 29, nanocoder 24–26](episodes/20-k3-harnessy/README.md) | Pixel_Art_Editor | 24 | [YouTube](https://www.youtube.com/shorts/_L9I6fHUsSo) |
 | 19 | [Same model, two files: Meta vs Unsloth Muse Glimmer](episodes/19-muse-glimmer-dwa-pliki/README.md) | Pixel_Art_Editor | 12 | [YouTube](https://www.youtube.com/shorts/dKNoML5N7fA) |
 | 18 | [Local AI built 66 web pages. How many actually show up?](episodes/18-czy-strona-dziala/README.md) | easy | 9 | [YouTube](https://www.youtube.com/shorts/VR_8P5QqOBs) |
 | 17 | [Nemotron 3.5 Lightning said "Done." It overwrote its own work](episodes/17-pixel-nemotron-done/README.md) | Pixel_Art_Editor | 3 | [YouTube](https://www.youtube.com/shorts/3qSZqhZ6HAU) |

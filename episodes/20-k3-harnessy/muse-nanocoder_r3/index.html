@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pixel Art Editor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { --bg:#1e1e1e; --panel:#2a2a2a; --text:#eee; --accent:#4a90e2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column; height:100vh; }
+  header { padding:8px 12px; background:var(--panel); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0 12px 0 0; }
+  .toolbar { display:flex; gap:6px; align-items:center; }
+  button, select { background:#3a3a3a; color:var(--text); border:1px solid #444; padding:6px 10px; border-radius:6px; cursor:pointer; }
+  button.active { outline:2px solid var(--accent); }
+  button:hover { background:#454545; }
+  .palette { display:flex; gap:4px; align-items:center; }
+  .swatch { width:22px; height:22px; border:2px solid #555; border-radius:4px; cursor:pointer; }
+  .swatch.active { border-color:var(--accent); }
+  .recent { display:flex; gap:4px; margin-left:8px; }
+  .recent .swatch { width:18px; height:18px; }
+  main { flex:1; display:flex; align-items:center; justify-content:center; overflow:auto; }
+  #canvasWrap { background:#111; padding:12px; border-radius:8px; }
+  canvas { image-rendering:pixelated; image-rendering:crisp-edges; background:#fff; cursor:crosshair; }
+  label { font-size:12px; display:flex; align-items:center; gap:4px; }
+  footer { padding:6px 12px; font-size:12px; opacity:.7; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pixel Art Editor</h1>
+  <div class="toolbar">
+    <button data-tool="pencil" class="active">Pencil</button>
+    <button data-tool="eraser">Eraser</button>
+    <button data-tool="fill">Fill</button>
+    <button data-tool="eyedropper">Eyedropper</button>
+  </div>
+  <input type="color" id="colorPicker" value="#000000" title="Current color">
+  <div class="palette" id="palette"></div>
+  <div class="recent" id="recent"></div>
+  <label><input type="checkbox" id="gridToggle" checked> Grid</label>
+  <select id="sizeSelect">
+    <option value="16">16×16</option>
+    <option value="32">32×32</option>
+    <option value="64">64×64</option>
+  </select>
+  <button id="undoBtn">Undo</button>
+  <button id="redoBtn">Redo</button>
+  <button id="clearBtn">Clear</button>
+  <button id="downloadBtn">Download PNG</button>
+</header>
+<main>
+  <div id="canvasWrap"><canvas id="canvas" width="320" height="320"></canvas></div>
+</main>
+<footer>Ctrl/Cmd+Z undo • Ctrl/Cmd+Shift+Z redo • Auto-saved to localStorage</footer>
+
+<script>
+(() => {
+  // ----- Config -----
+  const CELL_SIZE = 20;           // display size per pixel
+  const EXPORT_SCALE = 16;        // each pixel becomes 16×16 in export
+  const PRESET_COLORS = [
+    '#000000','#ffffff','#ff0000','#00ff00','#0000ff',
+    '#ffff00','#ff00ff','#00ffff','#888888','#444444',
+    '#a52a2a','#ff7f50','#deb887','#5f9ea0','#7fff00','#da70d6'
+  ];
+  const RECENT_MAX = 8;
+  const HISTORY_MAX = 50;
+
+  // ----- State -----
+  let gridSize = 16;
+  let pixelData = [];
+  let currentColor = '#000000';
+  let recentColors = [];
+  let showGrid = true;
+  let tool = 'pencil';
+  let history = [];
+  let historyIndex = 0;
+  let isDrawing = false;
+  let hasChanged = false;
+  let actionStartState = null;
+
+  // ----- Elements -----
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const colorPicker = document.getElementById('colorPicker');
+  const paletteEl = document.getElementById('palette');
+  const recentEl = document.getElementById('recent');
+  const gridToggle = document.getElementById('gridToggle');
+  const sizeSelect = document.getElementById('sizeSelect');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+
+  // ----- Helpers -----
+  const clone = arr => arr.slice();
+  const idx = (x,y) => y * gridSize + x;
+  const inBounds = (x,y) => x>=0 && y>=0 && x<gridSize && y<gridSize;
+  const isEmpty = () => pixelData.every(v=>v===null);
+
+  function resizeCanvas() {
+    canvas.width = gridSize * CELL_SIZE;
+    canvas.height = gridSize * CELL_SIZE;
+    render();
+  }
+
+  function initGrid(newSize) {
+    gridSize = newSize;
+    pixelData = new Array(gridSize*gridSize).fill(null);
+    history = [clone(pixelData)];
+    historyIndex = 0;
+    recentColors = [];
+    updateRecentUI();
+    resizeCanvas();
+    save();
+  }
+
+  function render() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // checkerboard base for transparent
+    for (let y=0; y<gridSize; y++) {
+      for (let x=0; x<gridSize; x++) {
+        const i = idx(x,y);
+        const color = pixelData[i];
+        if (color) {
+          ctx.fillStyle = color;
+        } else {
+          // light checkerboard
+          ctx.fillStyle = ((x+y)&1) ? '#ffffff' : '#e8e8e8';
+        }
+        ctx.fillRect(x*CELL_SIZE, y*CELL_SIZE, CELL_SIZE, CELL_SIZE);
+      }
+    }
+    if (showGrid) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+      ctx.lineWidth = 1;
+      for (let i=0; i<=gridSize; i++) {
+        const p = i*CELL_SIZE;
+        ctx.beginPath();
+        ctx.moveTo(p,0);
+        ctx.lineTo(p,canvas.height);
+        ctx.moveTo(0,p);
+        ctx.lineTo(canvas.width,p);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function setPixel(x,y,color) {
+    if (!inBounds(x,y)) return;
+    const i = idx(x,y);
+    pixelData[i] = color;
+  }
+
+  function getPixel(x,y) {
+    if (!inBounds(x,y)) return undefined;
+    return pixelData[idx(x,y)];
+  }
+
+  function addRecent(color) {
+    if (!color) return;
+    recentColors = [color, ...recentColors.filter(c=>c!==color)].slice(0, RECENT_MAX);
+    updateRecentUI();
+  }
+
+  function updateRecentUI() {
+    recentEl.innerHTML = '';
+    recentColors.forEach(c=>{
+      const s = document.createElement('div');
+      s.className = 'swatch';
+      s.style.background = c;
+      s.title = c;
+      s.onclick = ()=>{ currentColor = c; colorPicker.value = c; updatePaletteActive(); };
+      recentEl.appendChild(s);
+    });
+  }
+
+  function updatePaletteActive() {
+    document.querySelectorAll('#palette .swatch').forEach(s=>{
+      s.classList.toggle('active', s.dataset.color === currentColor);
+    });
+  }
+
+  // ----- History -----
+  function pushHistory() {
+    // truncate future
+    history = history.slice(0, historyIndex+1);
+    history.push(clone(pixelData));
+    historyIndex = history.length -1;
+    if (history.length > HISTORY_MAX) {
+      history.shift();
+      historyIndex--;
+    }
+    updateUndoRedoButtons();
+    save();
+  }
+
+  function undo() {
+    if (historyIndex>0) {
+      historyIndex--;
+      pixelData = clone(history[historyIndex]);
+      render();
+      save();
+    }
+    updateUndoRedoButtons();
+  }
+
+  function redo() {
+    if (historyIndex < history.length-1) {
+      historyIndex++;
+      pixelData = clone(history[historyIndex]);
+      render();
+      save();
+    }
+    updateUndoRedoButtons();
+  }
+
+  function updateUndoRedoButtons() {
+    undoBtn.disabled = historyIndex<=0;
+    redoBtn.disabled = historyIndex>=history.length-1;
+  }
+
+  // ----- Flood Fill -----
+  function floodFill(startX, startY, fillColor) {
+    const targetColor = getPixel(startX,startY);
+    if (targetColor === fillColor) return;
+    const stack = [[startX,startY]];
+    const visited = new Set();
+    while (stack.length) {
+      const [x,y] = stack.pop();
+      if (!inBounds(x,y)) continue;
+      const key = `${x},${y}`;
+      if (visited.has(key)) continue;
+      visited.add(key);
+      if (getPixel(x,y) !== targetColor) continue;
+      setPixel(x,y,fillColor);
+      stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+    }
+    render();
+  }
+
+  // ----- Mouse handling -----
+  function getCellFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const x = Math.floor((e.clientX - rect.left)*scaleX / CELL_SIZE);
+    const y = Math.floor((e.clientY - rect.top)*scaleY / CELL_SIZE);
+    return {x,y};
+  }
+
+  function startStroke(x,y) {
+    isDrawing = true;
+    hasChanged = false;
+    actionStartState = clone(pixelData);
+    doTool(x,y);
+  }
+
+  function doTool(x,y) {
+    if (!inBounds(x,y)) return;
+    if (tool === 'eyedropper') {
+      const col = getPixel(x,y);
+      if (col) {
+        currentColor = col;
+        colorPicker.value = col;
+        updatePaletteActive();
+        addRecent(col);
+      }
+      return;
+    }
+    if (tool === 'fill') {
+      // fill is single-click action
+      floodFill(x,y, currentColor);
+      addRecent(currentColor);
+      pushHistory();
+      return;
+    }
+    const color = tool === 'eraser' ? null : currentColor;
+    const old = getPixel(x,y);
+    if (old !== color) {
+      setPixel(x,y,color);
+      hasChanged = true;
+      addRecent(currentColor);
+      render();
+    }
+  }
+
+  function continueStroke(x,y) {
+    if (!isDrawing) return;
+    doTool(x,y);
+  }
+
+  function endStroke() {
+    if (isDrawing && hasChanged) {
+      pushHistory();
+    }
+    isDrawing = false;
+    hasChanged = false;
+    actionStartState = null;
+  }
+
+  canvas.addEventListener('mousedown', e=>{
+    e.preventDefault();
+    const {x,y} = getCellFromEvent(e);
+    startStroke(x,y);
+  });
+  canvas.addEventListener('mousemove', e=>{
+    if (!isDrawing) return;
+    const {x,y} = getCellFromEvent(e);
+    continueStroke(x,y);
+  });
+  window.addEventListener('mouseup', endStroke);
+  canvas.addEventListener('contextmenu', e=>e.preventDefault());
+
+  // ----- Toolbar -----
+  document.querySelectorAll('.toolbar button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      tool = btn.dataset.tool;
+      document.querySelectorAll('.toolbar button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  colorPicker.addEventListener('input', e=>{
+    currentColor = e.target.value;
+    updatePaletteActive();
+  });
+
+  // preset palette
+  PRESET_COLORS.forEach(c=>{
+    const s = document.createElement('div');
+    s.className = 'swatch';
+    s.style.background = c;
+    s.dataset.color = c;
+    s.title = c;
+    s.onclick = ()=>{
+      currentColor = c;
+      colorPicker.value = c;
+      updatePaletteActive();
+      addRecent(c);
+    };
+    paletteEl.appendChild(s);
+  });
+
+  gridToggle.addEventListener('change', e=>{
+    showGrid = e.target.checked;
+    render();
+  });
+
+  sizeSelect.addEventListener('change', e=>{
+    const newSize = parseInt(e.target.value,10);
+    if (gridSize !== newSize) {
+      if (!isEmpty() && !confirm('Changing size will clear the drawing. Continue?')) {
+        sizeSelect.value = String(gridSize);
+        return;
+      }
+      initGrid(newSize);
+    }
+  });
+
+  undoBtn.addEventListener('click', undo);
+  redoBtn.addEventListener('click', redo);
+  clearBtn.addEventListener('click', ()=>{
+    if (isEmpty() || confirm('Clear the canvas?')) {
+      pixelData.fill(null);
+      pushHistory();
+      render();
+    }
+  });
+
+  downloadBtn.addEventListener('click', ()=>{
+    const out = document.createElement('canvas');
+    out.width = gridSize * EXPORT_SCALE;
+    out.height = gridSize * EXPORT_SCALE;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    for (let y=0; y<gridSize; y++) {
+      for (let x=0; x<gridSize; x++) {
+        const col = pixelData[idx(x,y)];
+        if (col) {
+          octx.fillStyle = col;
+          octx.fillRect(x*EXPORT_SCALE, y*EXPORT_SCALE, EXPORT_SCALE, EXPORT_SCALE);
+        }
+      }
+    }
+    const link = document.createElement('a');
+    link.download = `pixel-art-${gridSize}x${gridSize}.png`;
+    link.href = out.toDataURL('image/png');
+    link.click();
+  });
+
+  // keyboard shortcuts
+  window.addEventListener('keydown', e=>{
+    const meta = e.metaKey || e.ctrlKey;
+    if (!meta) return;
+    if (e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) redo(); else undo();
+    }
+  });
+
+  // ----- Persistence -----
+  function save() {
+    const data = {
+      gridSize,
+      pixelData,
+      currentColor,
+      recentColors,
+      showGrid,
+      sizeSelectValue: sizeSelect.value
+    };
+    localStorage.setItem('pixelArtEditor', JSON.stringify(data));
+  }
+
+  function load() {
+    const raw = localStorage.getItem('pixelArtEditor');
+    if (!raw) { initGrid(16); return; }
+    try {
+      const data = JSON.parse(raw);
+      gridSize = data.gridSize || 16;
+      pixelData = data.pixelData || [];
+      currentColor = data.currentColor || '#000000';
+      recentColors = data.recentColors || [];
+      showGrid = data.showGrid !== undefined ? data.showGrid : true;
+      gridSize = Math.min(64, Math.max(16, gridSize));
+      if (pixelData.length !== gridSize*gridSize) {
+        pixelData = new Array(gridSize*gridSize).fill(null);
+      }
+      colorPicker.value = currentColor;
+      gridToggle.checked = showGrid;
+      sizeSelect.value = String(gridSize);
+      history = [clone(pixelData)];
+      historyIndex = 0;
+      resizeCanvas();
+      updateRecentUI();
+      updatePaletteActive();
+      updateUndoRedoButtons();
+    } catch {
+      initGrid(16);
+    }
+  }
+
+  // init
+  load();
+  if (history.length === 0) { initGrid(gridSize); }
+})();
+</script>
+</body>
+</html>

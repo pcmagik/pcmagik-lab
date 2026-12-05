@@ -1,0 +1,218 @@
+[
+  {
+    "bieg": "qwen_r1",
+    "source_run": "zad-medium-r1_qwen3.8-27b_bare_pi_emedium",
+    "metrics": {
+      "model": "qwen/qwen3.8-27b",
+      "variant": "bare",
+      "harness": "pi",
+      "seconds": 1864.33,
+      "usage": {
+        "prompt_tokens": 2382331,
+        "completion_tokens": 66595,
+        "completion_tokens_details": {
+          "reasoning_tokens": 36327
+        }
+      },
+      "html_lines": 963,
+      "model_reloaded": true,
+      "tokens_per_second": 35.72,
+      "effort": "medium"
+    },
+    "defect_confirmed": true,
+    "defect_kind": "notepad_menu_clipped",
+    "probe": {
+      "run": "seria/badania/13-zadania-proba/biegi/medium/zad-medium-r1_qwen3.8-27b_bare_pi_emedium",
+      "observations": {
+        "notepadMenu": {
+          "dropBottom": 521,
+          "bodyBottom": 445,
+          "overflow": "hidden",
+          "scrollTop": 0,
+          "newReachableByMouse": false
+        }
+      }
+    }
+  },
+  {
+    "bieg": "qwen_r2",
+    "source_run": "zad-medium-r2_qwen3.8-27b_bare_pi_emedium",
+    "metrics": {
+      "model": "qwen/qwen3.8-27b",
+      "variant": "bare",
+      "harness": "pi",
+      "seconds": 5275.12,
+      "usage": {
+        "prompt_tokens": 5958974,
+        "completion_tokens": 124224,
+        "completion_tokens_details": {
+          "reasoning_tokens": 75934
+        }
+      },
+      "html_lines": 1157,
+      "model_reloaded": true,
+      "tokens_per_second": 23.55,
+      "effort": "medium"
+    },
+    "defect_confirmed": false,
+    "defect_kind": null,
+    "probe": {
+      "run": "seria/badania/13-zadania-proba/biegi/medium/zad-medium-r2_qwen3.8-27b_bare_pi_emedium",
+      "observations": {
+        "formatOpenAfterHover": true
+      }
+    }
+  },
+  {
+    "bieg": "qwen_r3",
+    "source_run": "zad-medium-r3_qwen3.8-27b_bare_pi_emedium",
+    "metrics": {
+      "model": "qwen/qwen3.8-27b",
+      "variant": "bare",
+      "harness": "pi",
+      "seconds": 4032.37,
+      "usage": {
+        "prompt_tokens": 4605175,
+        "completion_tokens": 107128,
+        "completion_tokens_details": {
+          "reasoning_tokens": 62695
+        }
+      },
+      "html_lines": 1076,
+      "model_reloaded": true,
+      "tokens_per_second": 26.57,
+      "effort": "medium"
+    },
+    "defect_confirmed": true,
+    "defect_kind": "minesweeper_active_face_center_does_not_reset",
+    "probe": {
+      "run": "seria/badania/13-zadania-proba/biegi/medium/zad-medium-r3_qwen3.8-27b_bare_pi_emedium",
+      "observations": {
+        "new": {
+          "text": "",
+          "title": "Untitled - Notepad"
+        }
+      }
+    }
+  },
+  {
+    "bieg": "sonnet_r1",
+    "source_run": "kom-cc-r1_claude-sonnet-5-5_bare_claude_emedium",
+    "metrics": {
+      "model": "claude-sonnet-5-5",
+      "variant": "bare",
+      "harness": "claude",
+      "seconds": 190.22,
+      "usage": {
+        "prompt_tokens": 12,
+        "completion_tokens": 24597,
+        "cached_input_tokens": 194449,
+        "cache_creation_input_tokens": 29012,
+        "completion_tokens_details": {
+          "reasoning_tokens": null
+        }
+      },
+      "html_lines": 623,
+      "model_reloaded": false,
+      "tokens_per_second": 129.31,
+      "effort": "medium"
+    },
+    "defect_confirmed": null,
+    "defect_kind": null,
+    "probe": {
+      "run": "seria/badania/13-zadania-proba/biegi/medium/kom-cc-r1_claude-sonnet-5-5_bare_claude_emedium",
+      "observations": {
+        "taskbarBefore": [
+          {
+            "text": "My Computer",
+            "cls": "tbn active",
+            "bg": "rgb(27, 75, 184)",
+            "shadow": "rgba(0, 0, 0, 0.6) 1px 1px 3px 0px inset"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "bieg": "sonnet_r2",
+    "source_run": "kom-cc-r2_claude-sonnet-5-5_bare_claude_emedium",
+    "metrics": {
+      "model": "claude-sonnet-5-5",
+      "variant": "bare",
+      "harness": "claude",
+      "seconds": 170.48,
+      "usage": {
+        "prompt_tokens": 12,
+        "completion_tokens": 24308,
+        "cached_input_tokens": 194288,
+        "cache_creation_input_tokens": 28957,
+        "completion_tokens_details": {
+          "reasoning_tokens": null
+        }
+      },
+      "html_lines": 612,
+      "model_reloaded": false,
+      "tokens_per_second": 142.58,
+      "effort": "medium"
+    },
+    "defect_confirmed": true,
+    "defect_kind": "menu_actions_ignore_mouse",
+    "probe": {
+      "run": "seria/badania/13-zadania-proba/biegi/medium/kom-cc-r2_claude-sonnet-5-5_bare_claude_emedium",
+      "observations": {
+        "beforeNew": {
+          "text": "first body",
+          "title": "*Untitled - Notepad"
+        }
+      }
+    }
+  },
+  {
+    "bieg": "sonnet_r3",
+    "source_run": "kom-cc-r3_claude-sonnet-5-5_bare_claude_emedium",
+    "metrics": {
+      "model": "claude-sonnet-5-5",
+      "variant": "bare",
+      "harness": "claude",
+      "seconds": 159.88,
+      "usage": {
+        "prompt_tokens": 12,
+        "completion_tokens": 24816,
+        "cached_input_tokens": 194779,
+        "cache_creation_input_tokens": 29329,
+        "completion_tokens_details": {
+          "reasoning_tokens": null
+        }
+      },
+      "html_lines": 663,
+      "model_reloaded": false,
+      "tokens_per_second": 155.22,
+      "effort": "medium"
+    },
+    "defect_confirmed": false,
+    "defect_kind": null,
+    "probe": {
+      "run": "seria/badania/13-zadania-proba/biegi/medium/kom-cc-r3_claude-sonnet-5-5_bare_claude_emedium",
+      "observations": {
+        "focusInitial": {
+          "computer": {
+            "x": 120,
+            "y": 40,
+            "width": 480,
+            "height": 320
+          },
+          "bin": {
+            "x": 174,
+            "y": 84,
+            "width": 420,
+            "height": 300
+          },
+          "computerPoint": {
+            "x": 129,
+            "y": 73
+          }
+        }
+      }
+    }
+  }
+]

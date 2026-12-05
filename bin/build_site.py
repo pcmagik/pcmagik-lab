@@ -15,6 +15,7 @@ from urllib.parse import urlparse, parse_qs
 ROOT = Path(__file__).resolve().parents[1]
 NUMBERS = ['sekundy', 'tokeny', 'tokeny_myslenia', 'myslenie_pct', 'tok_s', 'linie', 'efekty']
 ARTIFACTS = ['metrics', 'prompt']
+DEFECT_METRIC = 'run defect'
 # Only these measured fields may supply a variable episode's result.
 VARIABLE_METRICS = {
     'metrics.json: gpu_memory.loaded_mib - gpu_memory.idle_mib':
@@ -214,13 +215,40 @@ def checks_match_evidence(checks, evidence):
 
 
 def unit_metric(ep):
-    return ep.get('kind') == 'zmienna' and ep.get('thesis', {}).get('metric') != 'checks'
+    return ep.get('kind') == 'zmienna' and ep.get('thesis', {}).get('metric') not in ('checks', DEFECT_METRIC)
+
+
+def defect_episode(ep):
+    return ep.get('kind') == 'zmienna' and ep.get('thesis', {}).get('metric') == DEFECT_METRIC
+
+
+def validate_defect_result(run, slug):
+    result = run.get('wynik')
+    if not isinstance(result, dict) or result.get('miara') != DEFECT_METRIC or 'defect_confirmed' not in result:
+        raise ValueError(f'{slug}/{run["bieg"]}: invalid run defect result')
+    state, kind = result['defect_confirmed'], result.get('defect_kind')
+    if ((state is not None and type(state) is not bool) or 'defect_kind' not in result
+            or (state is True and (not isinstance(kind, str) or not kind.strip()))
+            or (state is not True and kind is not None)):
+        raise ValueError(f'{slug}/{run["bieg"]}: invalid run defect result')
+    path = result.get('plik')
+    if path != Path(run['metrics']).with_name('sonda.json').as_posix():
+        raise ValueError(f'{slug}/{run["bieg"]}: expected sonda.json next to metrics.json')
+    probe = json.loads(artifact(path, slug).read_text())
+    source = probe.get('run') if isinstance(probe, dict) else None
+    # The probe records browser observations. The publisher supplies the reviewed outcome.
+    if (not isinstance(source, str) or not source or Path(source).name != run.get('source_run')
+            or not isinstance(probe.get('observations'), dict)):
+        raise ValueError(f'{slug}/{run["bieg"]}: probe evidence does not match the run')
 
 
 def validate_variable_cohorts(ep):
     def reject():
         raise ValueError(f'{ep["slug"]}: invalid variable cohort or range')
 
+    thesis = ep.get('thesis', {})
+    defects = defect_episode(ep)
+    checks = thesis.get('metric') == 'checks'
     groups = {}
     for group in ep['cohorts']:
         code = group.get('kod')
@@ -244,14 +272,15 @@ def validate_variable_cohorts(ep):
         group = groups[code]
         if any(run.get(key) != group.get(key) for key in ['model', 'wariant', 'etykieta', 'kolor']):
             reject()
-        if not unit_metric(ep) and not run.get('checks'):
+        if checks and not run.get('checks'):
             reject()
+        if defects:
+            validate_defect_result(run, ep['slug'])
         measured[code].append(run)
-    thesis = ep.get('thesis', {})
     summaries = thesis.get('kohorty')
+    if not checks and thesis.get('total') is not None:
+        reject()
     if unit_metric(ep):
-        if thesis.get('total') is not None:
-            reject()
         for run in ep['measurements']:
             result = run.get('wynik')
             if not isinstance(result, dict) or not isinstance(result.get('zrodlo'), str):
@@ -276,7 +305,7 @@ def validate_variable_cohorts(ep):
             # Exports preserve these raw values exactly; no rounding tolerance is needed.
             if result['wartosc'] != expected:
                 raise ValueError(f'{ep["slug"]}/{run["bieg"]}: wynik differs from {result["zrodlo"]}')
-    if (thesis.get('class') not in CLASSES
+    if ((not defects and thesis.get('class') not in CLASSES)
             or not isinstance(summaries, list) or len(summaries) != len(groups)):
         reject()
     seen = set()
@@ -286,14 +315,22 @@ def validate_variable_cohorts(ep):
             reject()
         seen.add(code)
         group, runs = groups[code], measured[code]
-        if len(runs) != group['n'] or (not unit_metric(ep) and any(r['checks']['total'] != thesis.get('total') for r in runs)):
+        if len(runs) != group['n'] or (checks and any(r['checks']['total'] != thesis.get('total') for r in runs)):
             reject()
         if any(summary.get(key) != group[key] for key in ['etykieta', 'kolor']):
             reject()
-        scores = [r['wynik']['wartosc'] if unit_metric(ep) else r['checks']['passed'] for r in runs]
-        expected = dict(min=min(scores), max=max(scores), n=len(scores), mean=round(sum(scores)/len(scores), 1))
-        if summary.get('zakres') != expected:
-            reject()
+        if defects:
+            states = [r['wynik']['defect_confirmed'] for r in runs]
+            expected = dict(confirmed=states.count(True), incomplete=states.count(None), n=len(runs))
+            counts = summary.get('defects')
+            if ('zakres' in summary or not isinstance(counts, dict) or counts != expected
+                    or any(type(v) is not int for v in counts.values())):
+                reject()
+        else:
+            scores = [r['checks']['passed'] if checks else r['wynik']['wartosc'] for r in runs]
+            expected = dict(min=min(scores), max=max(scores), n=len(scores), mean=round(sum(scores)/len(scores), 1))
+            if summary.get('zakres') != expected:
+                reject()
         representatives = [r for r in ep['runs'] if r.get('grupa') == code]
         if len(representatives) != 1 or representatives[0]['bieg'] != group.get('reprezentant'):
             reject()
@@ -304,11 +341,19 @@ def validate_variable_cohorts(ep):
 def validate_evidence(run, slug):
     raw = json.loads(artifact(run['metrics'], slug).read_text())
     usage = raw.get('usage') or {}
+    total = usage.get('completion_tokens')
+    thinking = (usage.get('completion_tokens_details') or {}).get('reasoning_tokens')
+    speed = raw.get('tokens_per_second')
+    proxy = raw.get('usage_proxy') or {}
+    proxy_total = proxy.get('completion_tokens')
+    if total in (None, 0) and type(proxy_total) in (int, float) and math.isfinite(proxy_total) and proxy_total > 0:
+        total, thinking = proxy_total, proxy.get('reasoning_tokens')
+        if speed is None:
+            speed = proxy.get('gen_tok_s')
     expected = {
         'model': raw.get('model'), 'wariant': raw.get('variant'), 'harness': raw.get('harness'),
-        'sekundy': raw.get('seconds'), 'tokeny': usage.get('completion_tokens'),
-        'tokeny_myslenia': (usage.get('completion_tokens_details') or {}).get('reasoning_tokens'),
-        'tok_s': raw.get('tokens_per_second'), 'linie': raw.get('html_lines'),
+        'sekundy': raw.get('seconds'), 'tokeny': total, 'tokeny_myslenia': thinking,
+        'tok_s': speed, 'linie': raw.get('html_lines'),
         'effort_zadany': raw.get('effort_zadany') or raw.get('effort'),
         'effort_otrzymany': raw.get('effort_otrzymany'), 'model_przeladowany': raw.get('model_reloaded'),
     }
@@ -396,7 +441,9 @@ CLASSES = {'karpathy-mniej': 'Every Karpathy run below every bare run',
 def thesis_result(ep):
     thesis = ep['thesis']
     verdict = text(thesis['claim'])
-    if ep.get('kind') == 'zmienna':
+    if defect_episode(ep):
+        verdict = '<br>'.join(defect_summary(g['defects']) for g in thesis['kohorty'])
+    elif ep.get('kind') == 'zmienna':
         suffix = text(thesis['jednostka']) if unit_metric(ep) else f'checks / {thesis["total"]}'
         verdict = '<br>'.join(
             f'<span style="color:{text(g["kolor"])}">{text(g["etykieta"])}: {variable_range(g["zakres"], unit=thesis.get("jednostka") if unit_metric(ep) else None)} {suffix}</span>'
@@ -422,6 +469,12 @@ def thesis_result(ep):
         if ranges:
             verdict += ' · ' + ' · '.join(ranges) + f' checks / {thesis["total"]}'
     return f'<span class="result-verdict">{verdict}</span>'
+
+
+def defect_summary(counts):
+    incomplete = counts['incomplete']
+    checks = 'check' if incomplete == 1 else 'checks'
+    return f'{counts["confirmed"]} of {counts["n"]} runs with a confirmed defect · {incomplete} incomplete {checks}'
 
 
 def table_samples(ep):
@@ -472,6 +525,8 @@ def result_card(runs, href, ep=None):
     note = 'Checks measure completed requirements.' if ep and ep.get('kind') in ('pixel', 'zmienna') else 'Effects count CSS/JS constructs, not visual quality.'
     if ep and unit_metric(ep):
         note = text(ep['thesis']['metric'])
+    elif ep and defect_episode(ep):
+        model, note = runs[0]['etykieta'], 'Click-through probe'
     return f'<div class="result-hero glass" data-fx="fx-border fx-pulse"><div><p class="eyebrow">{text(model)}</p>{result}<p class="measurement-note">{note}</p></div><a class="button" href="{text(href)}">Explore all {len(runs)} runs ↓</a></div>'
 
 
@@ -598,6 +653,7 @@ def episode_body(ep, feed):
     body = [f'''<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Lab</a><span>/</span><a href="/episodes/">Episodes</a></nav>
 <section class="episode-intro"><div class="ep-meta">{episode_number(ep)}{publication_time(ep)}</div><h1 class="page-title">{episode_heading(ep)}</h1>{episode_description(ep)}</section>''']
     grouped = defaultdict(list)
+    defects = defect_episode(ep)
     for run in ep['measurements']:
         grouped[run['model']].append(run)
     compact = ep.get('kind') == 'zbiorczy' or (ep.get('kind') == 'pixel' and ep['thesis']['summary']['models'] > 1)
@@ -609,10 +665,14 @@ def episode_body(ep, feed):
     for group_id, (model, runs) in enumerate(grouped.items()):
         if compact:
             body.append(f'<details class="model-runs glass" name="model-runs"><summary>{text(model)} · {len(runs)} runs</summary>')
-        body.append(f'<section class="{"model-results" if compact else "episode-results ep glass"}" aria-label="{text(model)} results">'+('' if compact else result_card(runs, '#all-runs', ep)))
         group_ep = dict(ep, measurements=runs)
         if ep.get('thesis'):
-            group_ep['thesis'] = dict(ep['thesis'], models=[m for m in ep['thesis']['models'] if m['model'] == model])
+            group_ep['thesis'] = dict(ep['thesis'], models=[m for m in ep['thesis'].get('models', []) if m['model'] == model])
+        anchor = 'all-runs' if not defects or group_id == 0 else f'all-runs-{group_id + 1}'
+        if defects:
+            codes = {r['grupa'] for r in runs}
+            group_ep['thesis']['kohorty'] = [g for g in ep['thesis']['kohorty'] if g['klucz'] in codes]
+        body.append(f'<section class="{"model-results" if compact else "episode-results ep glass"}" aria-label="{text(model)} results">'+('' if compact else result_card(runs, f'#{anchor}', group_ep if defects else ep)))
         if ep.get('kind') == 'zbiorczy':
             category = group_ep['thesis']['models'][0]['class']
             group_ep['thesis']['claim'] = {
@@ -621,7 +681,8 @@ def episode_body(ep, feed):
                 'karpathy-wiecej': 'Karpathy above every bare run (counted effects)',
             }.get(category, CLASSES[category])
         body.append(selection_note(ep, model))
-        body.append(home_comparison(group_ep, study_for(group_ep), f'comparison-{group_id}', detailed=True))
+        if not defects:
+            body.append(home_comparison(group_ep, study_for(group_ep), f'comparison-{group_id}', detailed=True))
         previews = [r for r in ep['runs'] if r['model'] == model]
         for cohort in ep['cohorts']:
             if cohort['model'] == model and 'reprezentant' in cohort and cohort['reprezentant'] is None:
@@ -631,7 +692,7 @@ def episode_body(ep, feed):
             body.extend(preview_card(r, slug, ep.get("prompt_file")) for r in previews)
             body.append('</div>')
         if not compact:
-            body.append('<div id="all-runs" class="section-head"><h2>Every run. Every result.</h2></div>')
+            body.append(f'<div id="{anchor}" class="section-head"><h2>Every run. Every result.</h2></div>')
         body.append('<div class="cohort-grid">')
         group_key = 'grupa' if ep.get('kind') == 'zmienna' else 'wariant'
         variants = dict.fromkeys(r[group_key] for r in runs)
@@ -647,20 +708,20 @@ def episode_body(ep, feed):
                 description = ''
                 color_attr = f'style="color:{text(cohort[0]["kolor"])}"'
                 score_attr = f'class="run-effects" style="color:{text(cohort[0]["kolor"])}"'
-                if unit_metric(ep):
+                if unit_metric(ep) or defects:
                     score_attr = score_attr.replace('run-effects', 'run-effects unit-score')
             sample = f' · n={len(cohort)}'
             body.append(f'<div class="cohort"><div class="cohort-heading"><h3 {color_attr}>{label}</h3><span>{text(description)}{sample}</span></div>')
             for i, r in enumerate(cohort, 1):
-                metrics = ''.join(f'<div><strong>{duration(r.get(key)) if key == 'sekundy' else thinking(r.get(key)) if key == 'myslenie_pct' else number(r.get(key))}</strong><span>{label}</span></div>' for key, label, suffix in [('sekundy','time',' s'),('tokeny','output tokens',''),('myslenie_pct','thinking','%'),('tok_s','tok/s',''),('linie','lines of code','')])
+                details = defect_note(r) if defects else run_metrics(r)
                 links = evidence_links(r)
                 if ep.get('prompt_file') is None and 'prompt_file' in ep:
                     links += f'<a href="/{text(r["prompt"])}">Prompt ↗</a>'
-                score_label = ep['thesis']['metric'] if unit_metric(ep) else 'checks' if ep.get('kind') in ('pixel', 'zmienna') else 'effects'
-                grader = f'<p class="run-id">{checks_score(r)} checks</p>' if unit_metric(ep) and r.get('checks') else ''
-                body.append(f'''<article class="run-result glass" id="run-{text(r['bieg'])}" data-run="{text(r['bieg'])}"><div class="run-result-head"><h4>Run {r.get("powtorzenie", f"{i:02}")}</h4><div {score_attr}><strong>{run_score(r)}</strong><span>{text(score_label)}</span></div></div>{grader}{manual_checks_note(r)}<div class="run-metrics">{metrics}</div>{effort_note(r)}<p class="run-id">{text(r['bieg'])}</p>{f'<div class="foot">{links}</div>' if links else ''}</article>''')
+                score_label = ep['thesis']['metric'] if unit_metric(ep) or defects else 'checks' if ep.get('kind') in ('pixel', 'zmienna') else 'effects'
+                body.append(f'''<article class="run-result glass" id="run-{text(r['bieg'])}" data-run="{text(r['bieg'])}"><div class="run-result-head"><h4>Run {r.get("powtorzenie", f"{i:02}")}</h4><div {score_attr}><strong>{run_score(r)}</strong><span>{text(score_label)}</span></div></div>{details}<p class="run-id">{text(r['bieg'])}</p>{f'<div class="foot">{links}</div>' if links else ''}</article>''')
             body.append('</div>')
-        body.append('</div><p class="measurement-note">output = thinking + final code. Lines of code show the page size the model chose, not the cost of equivalent work.</p></section>')
+        note = '' if defects else '<p class="measurement-note">output = thinking + final code. Lines of code show the page size the model chose, not the cost of equivalent work.</p>'
+        body.append(f'</div>{note}</section>')
         if compact:
             body.append('</details>')
     if compact:
@@ -687,6 +748,8 @@ def episode_body(ep, feed):
 def run_score(run):
     if run.get('wynik'):
         result = run['wynik']
+        if result['miara'] == DEFECT_METRIC:
+            return {True: 'Confirmed defect', False: 'No defect observed', None: 'Check incomplete'}[result['defect_confirmed']]
         return f'{unit_number(result["wartosc"], result["jednostka"])} {text(result["jednostka"])}'
     return checks_score(run) if run.get('checks') else number(run.get('efekty'))
 
@@ -705,6 +768,24 @@ def manual_checks_note(run):
     if not manual:
         return ''
     return f'<p class="manual-checks">grader {checks["grader_passed"]} · {len(manual)} checks verified by hand: {text(", ".join(manual))}</p>'
+
+
+def defect_note(run):
+    kind = run['wynik']['defect_kind']
+    return f'<p class="run-id">{text(kind.replace("_", " "))}</p>' if kind else ''
+
+
+def checks_note(run):
+    grader = f'<p class="run-id">{checks_score(run)} checks</p>' if run.get('wynik') and run.get('checks') else ''
+    return grader + manual_checks_note(run)
+
+
+def run_metrics(run):
+    metrics = [(duration(run.get('sekundy')), 'time'), (number(run.get('tokeny')), 'output tokens'),
+               (thinking(run.get('myslenie_pct')), 'thinking'), (number(run.get('tok_s')), 'tok/s'),
+               (number(run.get('linie')), 'lines of code')]
+    cells = ''.join(f'<div><strong>{value}</strong><span>{label}</span></div>' for value, label in metrics)
+    return f'{checks_note(run)}<div class="run-metrics">{cells}</div>{effort_note(run)}'
 
 
 def unit_number(value, unit):
@@ -865,7 +946,11 @@ def preview_picture(r):
 
 def evidence_links(run):
     labels = [('strona', 'Live output ↗'), ('zrzut', 'Screenshot ↗'), ('metrics', 'metrics.json')]
-    return ''.join(f'<a href="/{text(run[key])}">{label}</a>' for key, label in labels if run.get(key))
+    links = ''.join(f'<a href="/{text(run[key])}">{label}</a>' for key, label in labels if run.get(key))
+    result = run.get('wynik') or {}
+    if result.get('miara') == DEFECT_METRIC:
+        links += f'<a href="/{text(result["plik"])}">Probe evidence (sonda.json)</a>'
+    return links
 
 
 def preview_card(r, slug, prompt_file=None):
@@ -883,8 +968,10 @@ def preview_card(r, slug, prompt_file=None):
         description = 'PUBLISHED OUTPUT'
     shot = '' if r.get('bez_strony') else f'<a class="shot" href="/{text(r["strona"])}">{picture}</a>'
     score_label = text(r['wynik']['miara']) if r.get('wynik') else 'checks'
-    grader = f'<p class="run-id">{checks_score(r)} checks</p>' if r.get('wynik') and r.get('checks') else ''
-    return f'''<div class="run spotlight">{shot}<div class="body"><div class="name"><b {color_attr}>{label}</b><span class="tag">{description}</span></div><div class="kv">{f'<div><b>{run_score(r)}</b><small>{score_label}</small></div>' if r.get("checks") or r.get("wynik") else ""}<div><b>{duration(r.get('sekundy'))}</b><small>time</small></div><div><b>{number(r.get('tokeny'))}</b><small>output tokens</small></div><div><b>{thinking(r.get('myslenie_pct'))}</b><small>thinking</small></div><div><b>{number(r.get('linie'))}</b><small>lines of code</small></div>{effort_note(r)}</div>{grader}{manual_checks_note(r)}<div class="foot">{evidence_links(r)}{prompt_link}</div></div></div>'''
+    defects = score_label == DEFECT_METRIC
+    metrics = '' if defects else f"<div><b>{duration(r.get('sekundy'))}</b><small>time</small></div><div><b>{number(r.get('tokeny'))}</b><small>output tokens</small></div><div><b>{thinking(r.get('myslenie_pct'))}</b><small>thinking</small></div><div><b>{number(r.get('linie'))}</b><small>lines of code</small></div>{effort_note(r)}"
+    details = defect_note(r) if defects else checks_note(r)
+    return f'''<div class="run spotlight">{shot}<div class="body"><div class="name"><b {color_attr}>{label}</b><span class="tag">{description}</span></div><div class="kv">{f'<div><b>{run_score(r)}</b><small>{score_label}</small></div>' if r.get("checks") or r.get("wynik") else ""}{metrics}</div>{details}<div class="foot">{evidence_links(r)}{prompt_link}</div></div></div>'''
 
 
 def episode_teaser(ep, feed, latest=False):

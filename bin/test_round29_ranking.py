@@ -93,6 +93,31 @@ class RankingTest(unittest.TestCase):
                              normalize(fragment(html, rf'<{tag}>.*?</{tag}>')))
         self.assertEqual(self.path.read_bytes(), (publication.ROOT / 'data/ranking-deepswe-mini.json').read_bytes())
 
+    def test_official_place_change_footnote(self):
+        self.read_export()
+        notes = fragment(self.render(), r'<div class="ranking-notes study-note">.*?</div>')
+        self.assertIn('The arrow shows the change in the official ranking position published by the authors from the full set to the mini set. The official ranking excludes our local setups, so its mini-set position can differ by one or two places from the Place shown in this table.', notes)
+
+    def test_task_results_explain_numbered_runs(self):
+        self.read_export()
+        html = self.render()
+        for model in self.data['local']:
+            with self.subTest(model=model['id']):
+                detail = fragment(html, rf'<template data-model-detail="{model["id"]}".*?</template>')
+                section = fragment(detail, r'<h2 id="ranking-tasks-title">Task results</h2>.*?</section>')
+                count = model['attempts_per_task']
+                frequency = 'once' if count == 1 else f'{count} times'
+                examples = 'Run 1' if count == 1 else 'Run 1, Run 2 …'
+                self.assertIn(f'Each task was run {frequency} from scratch; every pill is one run ({examples}). '
+                              'Passed = all hidden tests passed; Failed · a/b = a of b hidden tests passed; '
+                              'Window = context window exceeded; Timeout = the checker timed out.', section)
+                expected = sorted(run['k'] for run in model['runs'])
+                for pattern in (r'<span>Run (\d+)</span>', r'aria-label="Run (\d+),',
+                                r'<h4>Run (\d+) ·'):
+                    self.assertEqual(sorted(map(int, re.findall(pattern, section))), expected)
+                self.assertIn('data-sort-column="1">Run</button>', detail)
+                self.assertIn('few runs per task', detail)
+
     def test_preliminary_labels_and_official_privacy(self):
         self.read_export()
         html = self.render()

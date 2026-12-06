@@ -47,7 +47,7 @@ async page => {
   const full = await rows.evaluateAll(items => items.map(row => row.cells[4].dataset.value));
   assert(full[0] !== '' && full.every((value, i) => !value || i === 0 || Number(value) <= Number(full[i - 1])), 'Full score sort');
 
-  const placeHeader = list.getByRole('columnheader', { name: /^Place vs \d+ tasks$/ });
+  const placeHeader = list.getByRole('columnheader', { name: 'Official place change (113 tasks)', exact: true });
   assert(await placeHeader.count() === 1, 'Missing place comparison heading');
   await page.selectOption('#ranking-sort', 'move');
   const moves = await rows.evaluateAll(items => items.filter(row => row.dataset.lab !== 'local')
@@ -72,6 +72,14 @@ async page => {
     assert((await detail.locator('.ranking-badge').innerText()).includes(`n=${model.attempts_per_task}`), 'Missing detail badge');
     assert(!await list.isVisible(), 'Ranking is visible in detail mode');
     assert(await detail.locator('[data-run]').count() === model.runs.length, 'Run table incomplete');
+    const attempts = model.attempts_per_task;
+    const frequency = attempts === 1 ? 'once' : `${attempts} times`;
+    const examples = attempts === 1 ? 'Run 1' : 'Run 1, Run 2 …';
+    const cadence = model.runs.length < feed.tasks.length * attempts ? 'is scheduled to run' : 'was run';
+    const legend = `Each task ${cadence} ${frequency} from scratch; every pill is one run (${examples}). ` +
+      'Passed = all hidden tests passed; Failed · a/b = a of b hidden tests passed; ' +
+      'Window = context window exceeded; Timeout = the checker timed out.';
+    assert(await detail.getByText(legend, { exact: true }).isVisible(), 'Missing numbered run legend');
     const missing = await detail.locator('.ranking-run-table td[data-value=""]').allTextContents();
     const missingCount = model.runs.reduce((count, run) => count + [
       'agent_seconds', 'steps', 'output_tokens', 'peak_context', 'f2p_passed', 'f2p_total',
@@ -129,9 +137,13 @@ async page => {
     const panel = task.locator('.ranking-task-panel');
     const card = panel.locator(`[data-attempt-card="${run.k}"]`);
     const pill = task.locator(`button[data-attempt="${run.k}"]`);
+    const runLabel = `Run ${run.k}`;
+    assert(await pill.locator('span').innerText() === runLabel, context + ': wrong pill label');
+    assert((await pill.getAttribute('aria-label')).startsWith(runLabel + ', '), context + ': wrong accessible run label');
     assert(!await panel.isVisible(), context + ': attempt panel starts open');
     await pill.click();
     await card.waitFor();
+    assert((await card.locator('h4').innerText()).startsWith(runLabel + ' · '), context + ': wrong run detail heading');
     assert(await pill.getAttribute('aria-expanded') === 'true', context + ': pill expansion state');
     assert(await panel.locator('[data-attempt-card]:visible').count() === 1, context + ': pill did not isolate the run');
 
@@ -204,7 +216,7 @@ async page => {
         return Array.from(scroller.querySelectorAll('th'))
           .filter(cell => cell.getBoundingClientRect().right <= right).map(cell => cell.textContent);
       });
-      assert(visibleHeadings.slice(0, 4).join(', ') === 'Task, Attempt, Passed, Agent time',
+      assert(visibleHeadings.slice(0, 4).join(', ') === 'Task, Run, Passed, Agent time',
         view + ': only these run columns fit at 360 px: ' + visibleHeadings.join(', '));
     }
     if (view !== 'ranking' && width === 1536) {

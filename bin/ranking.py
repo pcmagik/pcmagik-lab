@@ -10,7 +10,7 @@ from statistics import median
 DATA = 'data/ranking-deepswe-mini.json'
 # The export's "full" column is score_full_113 from the source leaderboard CSV.
 FULL_TASKS = 113
-PLACE_COMPARISON = f'Place vs {FULL_TASKS} tasks'
+PLACE_COMPARISON = f'Official place change ({FULL_TASKS} tasks)'
 PRELIMINARY_NOTE = 'one attempt per task is not a result yet'
 CLOUD_LABS = ('OpenAI', 'Anthropic', 'Google')
 RUN_METRICS = ('agent_seconds', 'steps', 'output_tokens', 'peak_context', 'compactions')
@@ -171,7 +171,8 @@ def move_label(value):
         label = f'{arrow} {places}'
         unit = 'place' if places == 1 else 'places'
         description = f'{direction} {places} {unit} in the official ranking'
-    title = f'{description} from the {FULL_TASKS}-task set to the mini set'
+    title = (f'{description} from the {FULL_TASKS}-task set to the mini set, using the official positions published by the authors. '
+             'The official ranking excludes our local setups, so its mini-set position can differ by one or two places from the Place shown in this table.')
     return f'<span class="ranking-move" role="img" aria-label="{title}" title="{title}">{label}</span>'
 
 
@@ -251,14 +252,14 @@ def task_row(task, runs, window, index):
         k = run['k']
         state, label = run_status(run)
         pills.append(f'<button type="button" class="ranking-pill" data-state="{state}" data-attempt="{k}" '
-                     f'aria-expanded="false" aria-controls="{panel}" aria-label="Attempt {k}, {label}">'
-                     f'<span>k{k}</span> {label}</button>')
+                     f'aria-expanded="false" aria-controls="{panel}" aria-label="Run {k}, {label}">'
+                     f'<span>Run {k}</span> {label}</button>')
         metrics = [
             ('Agent time', minutes(run['agent_seconds'])), ('Steps', fmt(run['steps'])),
             ('Output tokens', fmt(run['output_tokens'])), ('Peak context', context_value(run['peak_context'], window)),
             ('Exit status', escape(run['exit_status'] or MISSING)),
         ]
-        cards.append(f'<div class="ranking-attempt" data-attempt-card="{k}"><h4>Attempt {k} · {label}</h4>'
+        cards.append(f'<div class="ranking-attempt" data-attempt-card="{k}"><h4>Run {k} · {label}</h4>'
                      f'<dl class="ranking-stats ranking-attempt-stats">{stats(metrics)}</dl></div>')
     return f'''<div class="ranking-task glass" data-task="{name}">
       <div class="ranking-task-line">
@@ -287,7 +288,7 @@ def chart(items, key, label, units, scale=None):
 
 
 def run_table(ordered_tasks, runs_by_task):
-    headings = [('task', 'Task'), ('k', 'Attempt'), ('reward', 'Passed'),
+    headings = [('task', 'Task'), ('k', 'Run'), ('reward', 'Passed'),
                 ('agent_seconds', 'Agent time'), ('steps', 'Steps'), ('output_tokens', 'Output tokens'),
                 ('peak_context', 'Peak context'), ('f2p_passed', 'Hidden tests passed'),
                 ('f2p_total', 'Hidden tests total'), ('overflow', 'Window overflow'),
@@ -348,9 +349,14 @@ def local_detail(model, feed, render):
     context_label = f'Peak context · {fmt(window)} token window' if window else 'Peak context · tokens'
     charts = chart(durations, 'time', 'Median agent time per task', minutes)
     charts += chart(peaks, 'context', context_label, fmt, window)
+    attempts = model['attempts_per_task']
+    frequency = 'once' if attempts == 1 else f'{attempts} times'
+    examples = 'Run 1' if attempts == 1 else 'Run 1, Run 2 …'
+    cadence = 'is scheduled to run' if model['in_progress'] else 'was run'
     return render('ranking-local.html', dict(
         model=escape(model['model']), agent=escape(model['agent']), hardware=escape(hardware), engine=escape(engine),
-        attempts=str(model['attempts_per_task']), planned=' (planned)' if model['in_progress'] else '',
+        attempts=str(attempts), planned=' (planned)' if model['in_progress'] else '',
+        run_cadence=f'Each task {cadence} {frequency} from scratch', run_examples=examples,
         badge=badge(model), summary=summary, tasks=''.join(task_row(task, runs_by_task[task['task']], window, i)
                                                           for i, task in enumerate(tasks)),
         charts=charts, run_table=run_table(tasks, runs_by_task), task_count=str(len(tasks)),

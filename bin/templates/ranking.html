@@ -18,7 +18,7 @@
         <label>Sort by <select id="ranking-sort" autocomplete="off">
           <option value="place">Place</option><option value="model">Model (A–Z)</option>
           <option value="lab">Lab (A–Z)</option><option value="mini">{{task_count}} tasks (highest)</option>
-          <option value="full">{{full_count}} tasks (highest)</option><option value="move">Place vs {{full_count}} tasks (largest climb)</option>
+          <option value="full">{{full_count}} tasks (highest)</option><option value="move">{{place_comparison}} (largest climb)</option>
         </select></label>
         <p id="ranking-count" role="status"></p>
       </div>
@@ -32,11 +32,12 @@
           <tbody role="rowgroup" id="ranking-rows">{{rows}}</tbody>
         </table>
       </div>
+      <noscript><p class="study-note">Model details and sorting need JavaScript.</p></noscript>
       <p id="ranking-empty" class="study-note" hidden>No configurations match this filter.</p>
       <div class="ranking-notes study-note">
         <p><strong>Local</strong> marks runs on our hardware. Parentheses mark provisional places. Ties share a place.</p>
         <p>{{preliminary_note}}</p>
-        <p>Official place from the full set to the mini set · ▲ climb · ▼ drop · – no change.</p>
+        <p>The arrow shows the change in the official ranking position published by the authors from the full set to the mini set. The official ranking excludes our local setups, so its mini-set position can differ by one or two places from the Place shown in this table. ▲ climb · ▼ drop · – no change.</p>
         <p>– = not measured yet (local comparisons).</p>
       </div>
     </section>

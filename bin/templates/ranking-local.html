@@ -12,9 +12,18 @@
 <dl class="ranking-stats ranking-stats-detail">{{summary}}</dl>
 <section class="ranking-section" aria-labelledby="ranking-tasks-title">
   <h2 id="ranking-tasks-title">Task results</h2>
-  <p class="study-note">{{run_cadence}}; every pill is one run ({{run_examples}}). Passed = all hidden tests passed; Failed · a/b = a of b hidden tests passed; Window = context window exceeded; Timeout = the checker timed out.</p>
-  <p class="study-note">Easiest first, by the official pass rate across configurations. Select a task or a run to see the run details.</p>
-  <div class="ranking-tasks">{{tasks}}</div>
+  <p class="study-note">Easiest first, by official pass rate.</p>
+  <ul class="ranking-legend" aria-label="Run status legend">
+    <li data-state="pass"><strong>Passed</strong> all hidden tests passed</li>
+    <li data-state="fail"><strong>Failed a/b</strong> a of b hidden tests passed</li>
+    <li data-state="window"><strong>Window</strong> context window exceeded</li>
+    <li data-state="timeout"><strong>Timeout</strong> checker timed out</li>
+  </ul>
+  <p class="study-note">{{run_cadence}} ({{run_examples}}).</p>
+  <div class="ranking-tasks" style="--ranking-run-count: {{attempts}}">
+    <div class="ranking-task-head"><span>Task</span>{{run_headers}}</div>
+    {{tasks}}
+  </div>
 </section>
 <section class="ranking-section" aria-labelledby="ranking-charts-title">
   <h2 id="ranking-charts-title">Time and context by task</h2>

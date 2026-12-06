@@ -125,11 +125,12 @@ def stats(items):
                    for label, value in items)
 
 
-def badge(model):
+def badge(model, *, sample_first=False):
     if model['preliminary']:
         attempts = model['attempts_per_task']
         title = PRELIMINARY_NOTE if attempts == 1 else 'The export marks this setup as preliminary.'
-        return f'<span class="ranking-badge" title="{title}">Preliminary, n={attempts}</span>'
+        label = f'n={attempts} preliminary' if sample_first else f'Preliminary, n={attempts}'
+        return f'<span class="ranking-badge" title="{title}">{label}</span>'
     if model['in_progress']:
         return '<span class="ranking-badge">In progress</span>'
     return ''
@@ -147,7 +148,9 @@ def ranked(feed):
         runs = model['runs']
         passed = sum(run['reward'] for run in runs)
         in_progress = len(runs) < len(feed['tasks']) * model['attempts_per_task']
-        local.append(dict(model, local=True, lab='local', full=None, move=None, passed=passed, in_progress=in_progress,
+        passed_tasks = len({run['task'] for run in runs if run['reward']})
+        local.append(dict(model, local=True, lab='local', full=None, move=None, passed=passed,
+                          passed_tasks=passed_tasks, in_progress=in_progress,
                           provisional=model['preliminary'] or in_progress, mini=round(passed / len(runs), 4)))
     rows = sorted(official + local, key=lambda row: (-row['mini'], row['model'].casefold(), row['id']))
     previous = None
@@ -211,6 +214,17 @@ def ranking_row(row, task_count):
             + ''.join(cells) + '</tr>\n')
 
 
+def local_card(row, task_count):
+    ident = row['id']
+    return f'''<article class="ranking-local-card" data-local-card="{ident}">
+      <div class="ranking-card-meta"><span>Place {place_label(row)}</span>{badge(row, sample_first=True)}</div>
+      <h3>{escape(row['model'])}</h3>
+      <p class="ranking-card-agent">{escape(row['agent'])}</p>
+      <p class="ranking-card-score"><strong>{row['passed_tasks']} of {task_count}</strong><span>Tasks passed at least once</span></p>
+      <a class="button" href="#model={ident}" aria-label="Details for {escape(row['model'], quote=True)} with {escape(row['agent'], quote=True)}">Details →</a>
+    </article>'''
+
+
 def run_status(run):
     if run['overflow']:
         return 'window', 'Window'
@@ -241,19 +255,21 @@ def setup_parts(hw):
     return hardware, engine or MISSING, window or None
 
 
-def task_row(task, runs, window, index):
+def task_row(task, runs, window, index, attempts):
     name = escape(task['task'])
     lang = escape(task['lang'])
     panel = f'ranking-task-{index}'
     disabled = '' if runs else ' disabled'
-    pills = []
+    pills = {}
     cards = []
     for run in runs:
         k = run['k']
         state, label = run_status(run)
-        pills.append(f'<button type="button" class="ranking-pill" data-state="{state}" data-attempt="{k}" '
-                     f'aria-expanded="false" aria-controls="{panel}" aria-label="Run {k}, {label}">'
-                     f'<span>Run {k}</span> {label}</button>')
+        short_label = label.replace('Failed · ', '') if state == 'fail' else label
+        pills[k] = (f'<button type="button" class="ranking-pill" data-state="{state}" data-attempt="{k}" '
+                    f'aria-expanded="false" aria-controls="{panel}" aria-label="Run {k}, {label}">'
+                    f'<span class="ranking-pill-label">{label}</span>'
+                    f'<span class="ranking-pill-short">{short_label}</span></button>')
         metrics = [
             ('Agent time', minutes(run['agent_seconds'])), ('Steps', fmt(run['steps'])),
             ('Output tokens', fmt(run['output_tokens'])), ('Peak context', context_value(run['peak_context'], window)),
@@ -261,12 +277,14 @@ def task_row(task, runs, window, index):
         ]
         cards.append(f'<div class="ranking-attempt" data-attempt-card="{k}"><h4>Run {k} · {label}</h4>'
                      f'<dl class="ranking-stats ranking-attempt-stats">{stats(metrics)}</dl></div>')
+    cells = ''.join(pills.get(k, '<span class="ranking-run-missing" title="Not measured yet">–</span>')
+                    for k in range(1, attempts + 1))
     return f'''<div class="ranking-task glass" data-task="{name}">
       <div class="ranking-task-line">
         <button type="button" class="ranking-task-toggle" aria-expanded="false" aria-controls="{panel}"{disabled}>
           <strong>{name}</strong><span>{lang} · {pct(task['official_pass_rate'])} official pass rate</span>
         </button>
-        <div class="ranking-attempts">{"".join(pills) or '<span>No runs yet</span>'}</div>
+        {cells}
       </div>
       <div class="ranking-task-panel" id="{panel}" hidden>{"".join(cards)}</div>
     </div>'''
@@ -328,12 +346,11 @@ def local_detail(model, feed, render):
     for run in sorted(runs, key=lambda item: item['k']):
         runs_by_task[run['task']].append(run)
     tasks = sorted(feed['tasks'], key=lambda task: (-task['official_pass_rate'], task['task']))
-    passed_tasks = len({run['task'] for run in runs if run['reward']})
     times = measured(runs, 'agent_seconds')
     peak = max(measured(runs, 'peak_context'), default=None)
     summary = stats([
         ('Runs passed', f'{model["passed"]} of {len(runs)}'),
-        ('Tasks passed at least once', f'{passed_tasks} of {len(tasks)}'),
+        ('Tasks passed at least once', f'{model["passed_tasks"]} of {len(tasks)}'),
         ('Median agent time', minutes(median(times) if times else None)),
         ('Longest agent time', minutes(max(times, default=None))),
         ('Largest peak context', context_value(peak, window)),
@@ -350,6 +367,7 @@ def local_detail(model, feed, render):
     charts = chart(durations, 'time', 'Median agent time per task', minutes)
     charts += chart(peaks, 'context', context_label, fmt, window)
     attempts = model['attempts_per_task']
+    run_headers = ''.join(f'<span>Run {k}</span>' for k in range(1, attempts + 1))
     frequency = 'once' if attempts == 1 else f'{attempts} times'
     examples = 'Run 1' if attempts == 1 else 'Run 1, Run 2 …'
     cadence = 'is scheduled to run' if model['in_progress'] else 'was run'
@@ -357,7 +375,8 @@ def local_detail(model, feed, render):
         model=escape(model['model']), agent=escape(model['agent']), hardware=escape(hardware), engine=escape(engine),
         attempts=str(attempts), planned=' (planned)' if model['in_progress'] else '',
         run_cadence=f'Each task {cadence} {frequency} from scratch', run_examples=examples,
-        badge=badge(model), summary=summary, tasks=''.join(task_row(task, runs_by_task[task['task']], window, i)
+        badge=badge(model), summary=summary, run_headers=run_headers,
+        tasks=''.join(task_row(task, runs_by_task[task['task']], window, i, attempts)
                                                           for i, task in enumerate(tasks)),
         charts=charts, run_table=run_table(tasks, runs_by_task), task_count=str(len(tasks)),
         datetime=feed['stan'].replace(' ', 'T'), stan=feed['stan']))
@@ -366,8 +385,7 @@ def local_detail(model, feed, render):
 def official_detail(row, task_count):
     effort = f' · {escape(row["effort"])} effort' if row['effort'] != '-' else ''
     summary = stats([(f'{task_count} tasks', pct(row['mini']) + bar(row['mini'])),
-                     (f'{FULL_TASKS} tasks', pct(row['full']) + bar(row['full'], thin=True)),
-                     (PLACE_COMPARISON, move_label(row['move']))])
+                     (f'{FULL_TASKS} tasks', pct(row['full']) + bar(row['full'], thin=True))])
     return f'''<div class="ranking-intro">
       <p class="eyebrow">{escape(row['lab'])}{effort}</p>
       <h1 class="page-title" tabindex="-1">{escape(row['model'])}</h1>
@@ -381,13 +399,9 @@ def page_values(root, render):
     task_count = len(feed['tasks'])
     rows = ranked(feed)
     local = [row for row in rows if row['local']]
-    top = local[0] if local else None
-    best = (f'<a href="#model={top["id"]}"><strong>{place_label(top)}</strong>'
-            f'<span>{escape(top["model"])} · {escape(top["agent"])}</span></a> {badge(top)}'
-            if top else MISSING)
     models = len({row['model'] for row in rows})
     model_count = f'{models}<span class="ranking-stat-unit"> across {len(rows)} configurations</span>'
-    cards = stats([('Best local setup', best), ('Distinct models', model_count),
+    cards = stats([('Distinct models', model_count),
                    ('Local runs', str(sum(len(row['runs']) for row in local))),
                    ('Data as of', f'<time datetime="{feed["stan"].replace(" ", "T")}">{feed["stan"]}</time>')])
     details = []
@@ -395,7 +409,9 @@ def page_values(root, render):
         body = local_detail(row, feed, render) if row['local'] else official_detail(row, task_count)
         details.append(f'<template data-model-detail="{row["id"]}">{body}</template>\n')
     hardware = ', '.join(dict.fromkeys(setup_parts(row['hw'])[0] for row in local)) or 'the hardware recorded in the export'
+    local_cards = ''.join(local_card(row, task_count) for row in local)
     return dict(task_count=str(task_count), full_count=str(FULL_TASKS), rig=escape(hardware), stats=cards,
+                local_cards=local_cards, local_hidden='' if local_cards else ' hidden',
                 place_comparison=PLACE_COMPARISON,
                 preliminary_note=f'<strong>Preliminary, n=1</strong> means {PRELIMINARY_NOTE}.',
                 rows=''.join(ranking_row(row, task_count) for row in rows), details=''.join(details))

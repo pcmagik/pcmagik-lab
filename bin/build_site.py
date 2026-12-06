@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 from urllib.parse import urlparse, parse_qs
+import ranking
 
 ROOT = Path(__file__).resolve().parents[1]
 NUMBERS = ['sekundy', 'tokeny', 'tokeny_myslenia', 'myslenie_pct', 'tok_s', 'linie', 'efekty']
@@ -35,21 +36,30 @@ def number(value):
     return 'not measured yet' if value is None else f'{value:,}'
 
 
+def render(filename, context):
+    source = (ROOT / 'bin/templates' / filename).read_text()
+    return re.sub(r'\{\{(\w+)\}\}', lambda m: context[m[1]], source)
+
+
 def template(name, **values):
-    def render(filename, context):
-        source = (ROOT / 'bin/templates' / filename).read_text()
-        return re.sub(r'\{\{(\w+)\}\}', lambda m: context[m[1]], source)
     home = name == 'home.html'
     content = render(name, values)
     if home and values.get('episode_count') == '00':
         content = content.replace('<a href="/episodes/">Read the task ↗</a> or open', 'Open')
     path = values.get("path", "/")
+    is_ranking = path == '/ranking/'
     episodes_current = ' aria-current="page"' if path == "/episodes/" else ' aria-current="true"' if path.startswith("/episodes/") else ""
     context = dict(values, body=content, analytics_token=CLOUDFLARE_ANALYTICS_TOKEN, asset_prefix='' if home else '/',
                    home_url='./' if home else '/', episodes_current=episodes_current,
+                   ranking_current=' aria-current="page"' if is_ranking else '',
                    benchmarks_url='#episodes' if home else '/#episodes',
                    episodes_counter=f' <sup>{values["episode_count"]}</sup>' if values['episode_count'] != '00' else '',
-                   extra_styles='' if home else '  <link rel="stylesheet" href="/assets/interior.css">\n')
+                   extra_styles='' if home else '  <link rel="stylesheet" href="/assets/interior.css">\n',
+                   extra_scripts='', generated_source='data/episodes.json')
+    if is_ranking:
+        context['extra_styles'] += '  <link rel="stylesheet" href="/ranking/ranking.css">\n'
+        context['extra_scripts'] = '  <script defer src="/ranking/ranking.js"></script>\n'
+        context['generated_source'] = ranking.DATA
     card = values.get('social_card')
     context.update(social_image='https://lab.pcmagik.pl/' + text(card) if card else 'https://lab.pcmagik.pl/assets/avatar-400.png',
                    social_width='1200' if card else '400', social_height='630' if card else '400',
@@ -1028,6 +1038,12 @@ def build(check=False):
     outputs['404.html'] = template('page.html', title='Page not found | PC Magik Lab', description='Return to the lab or browse published episodes.', path='/404.html', body='<section><h1 class="page-title">Page not found</h1><div class="actions not-found-actions"><a class="button" href="/">Return to the lab</a><a class="button" href="/episodes/">Browse episodes</a></div></section>', episode_count=f'{len(episodes):02}')
     outputs['episodes/index.html'] = template('page.html', title='All episodes | PC Magik Lab', description='Published experiments, prompts and model outputs.', path='/episodes/', body=listing, episode_count=f'{len(episodes):02}')
     outputs['privacy/index.html'] = template('privacy.html', title='Privacy policy | PC Magik Lab', description='Privacy policy for lab.pcmagik.pl.', path='/privacy/', episode_count=f'{len(episodes):02}')
+    outputs['ranking/index.html'] = template(
+        'ranking.html', title='DeepSWE-mini ranking | PC Magik Lab',
+        description='Compare local model and agent setups with official DeepSWE-mini scores and inspect the local runs.',
+        path='/ranking/', episode_count=f'{len(episodes):02}', **ranking.page_values(ROOT, render))
+    for asset in ('ranking.css', 'ranking.js'):
+        outputs[f'ranking/{asset}'] = (ROOT / 'bin/templates' / asset).read_text()
     for ep in episodes:
         path = f'/episodes/{ep["slug"]}/'
         outputs[path.strip('/')+'/index.html'] = template('page.html', title=text(ep['title']), description=text(ep['opis']), path=path, body=episode_body(ep, feed), social_card=ep.get('social_card'), episode_count=f'{len(episodes):02}')

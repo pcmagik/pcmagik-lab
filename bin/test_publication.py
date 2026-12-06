@@ -18,6 +18,7 @@ class PublicationTest(unittest.TestCase):
         shutil.copytree(ROOT / 'bin', self.root / 'bin', ignore=shutil.ignore_patterns('test_*.py', '__pycache__'))
         self.feed = {'schema_version':2,'generated':'2026-09-20','source':'fixture','note':'Effects count code, not visual quality.', 'episodes':[]}
         (self.root / 'data').mkdir()
+        shutil.copyfile(ROOT / 'bin/fixtures' / 'round29/ranking-minimal.json', self.root / 'data/ranking-deepswe-mini.json')
 
     def episode(self, slug, day):
         name=f'2026-09-{day:02}_test_bare'

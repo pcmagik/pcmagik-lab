@@ -21,6 +21,7 @@ class VariableEpisodeTest(unittest.TestCase):
         self.ep = json.loads((FIXTURE / 'episode.json').read_text())
         self.feed = dict(schema_version=2, generated='2026-11-07', episodes=[self.ep])
         (self.root / 'data').mkdir()
+        shutil.copyfile(FIXTURE.parent / 'round29/ranking-minimal.json', self.root / 'data/ranking-deepswe-mini.json')
         shutil.copytree(site.ROOT / 'bin/templates', self.root / 'bin/templates')
         # Non-evidence assets are placeholders; only metrics and grader files are real.
         for run in self.ep['measurements']:

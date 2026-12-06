@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "stan": "2026-12-06 12:00",
+  "tasks": [{"task": "fixture-task", "lang": "python", "official_pass_rate": 0.5}],
+  "official": [{"model": "fixture-model", "lab": "OpenAI", "effort": "high", "mini": 0.5, "full": 0.25, "rank_full": 1, "move": 0}],
+  "local": []
+}

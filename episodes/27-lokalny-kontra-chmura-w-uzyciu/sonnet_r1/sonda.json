@@ -1,0 +1,94 @@
+{
+  "run": "seria/badania/13-zadania-proba/biegi/medium/kom-cc-r1_claude-sonnet-5-5_bare_claude_emedium",
+  "index_sha256": "8643fcc33dbaff183f2b9702539cd83e92cb15352882ed26eb7cc3fa3b430ed1",
+  "probe_sha256": "eb8aba7ac48f143045a848f44e9f913de3b0e0ded430a9f24133f4479f4446e4",
+  "runner_sha256": "8225d478266d5ea899ad73c707f6f9da28132008caa1776fa0c1c9bc94b9028b",
+  "errors": [],
+  "requests": [],
+  "observations": {
+    "taskbarBefore": [
+      {
+        "text": "My Computer",
+        "cls": "tbn active",
+        "bg": "rgb(27, 75, 184)",
+        "shadow": "rgba(0, 0, 0, 0.6) 1px 1px 3px 0px inset"
+      }
+    ],
+    "driveBars": [
+      {
+        "width": 200,
+        "fill": 122.75,
+        "background": "linear-gradient(rgb(201, 160, 240), rgb(138, 79, 208))"
+      },
+      {
+        "width": 200,
+        "fill": 39.59375,
+        "background": "linear-gradient(rgb(201, 160, 240), rgb(138, 79, 208))"
+      }
+    ],
+    "titleControls": 3,
+    "minimized": true,
+    "restored": true,
+    "maximized": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 690
+    },
+    "restoredRect": {
+      "x": 150,
+      "y": 24,
+      "width": 526,
+      "height": 371
+    },
+    "originalRect": {
+      "x": 150,
+      "y": 24,
+      "width": 526,
+      "height": 371
+    },
+    "closed": true,
+    "taskbarTwo": [
+      {
+        "text": "My Computer",
+        "cls": "tbn",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "rgba(255, 255, 255, 0.3) 0px 1px 0px 0px inset"
+      },
+      {
+        "text": "Untitled - Notepad",
+        "cls": "tbn active",
+        "bg": "rgb(27, 75, 184)",
+        "shadow": "rgba(0, 0, 0, 0.6) 1px 1px 3px 0px inset"
+      }
+    ],
+    "afterSave": {
+      "title": "Probe-note - Notepad",
+      "stored": "probe saved body"
+    },
+    "cells": 81,
+    "cellBox": {
+      "x": 222,
+      "y": 184,
+      "width": 16,
+      "height": 16
+    },
+    "rightClickCycle": [
+      "<svg viewBox=\"0 0 12 12\"><path d=\"M6 1l4 2-4 2z\" fill=\"#f00\"></path><path d=\"M6 1v8M3 10h6\" stroke=\"#000\" stroke-width=\"1.5\"></path></svg>",
+      "?",
+      ""
+    ],
+    "revealed": 24,
+    "reset": {
+      "revealed": 0,
+      "nonempty": 0,
+      "lcd": [
+        "010",
+        "000"
+      ]
+    }
+  },
+  "exit_code": 0,
+  "browser": "153.0.8010.12",
+  "source_unchanged": true
+}

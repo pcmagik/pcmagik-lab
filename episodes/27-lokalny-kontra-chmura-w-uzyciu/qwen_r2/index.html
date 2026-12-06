@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Windows XP</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font:11px Tahoma,'Segoe UI',Verdana,sans-serif;color:#000;user-select:none;-webkit-user-select:none}
+button{font:inherit}
+button:focus,.win:focus,.dicon:focus{outline:none}
+input,select,textarea{user-select:text;-webkit-user-select:text}
+
+/* ---------- desktop & wallpaper ---------- */
+#desktop{position:fixed;inset:0;overflow:hidden;
+  background:
+    radial-gradient(120% 55% at 50% 116%, #3a8f3d 0%, #3a8f3d 42%, #4da04a 55%, rgba(77,160,74,0) 56%),
+    radial-gradient(95% 32% at 80% 113%, #2f7a33 0%, rgba(47,122,51,0) 62%),
+    radial-gradient(80% 26% at 8% 112%, #357f38 0%, rgba(53,127,56,0) 60%),
+    linear-gradient(180deg,#2c6fd6 0%,#5f97de 40%,#9cc4ea 68%,#c9e2f6 100%)}
+#windows{position:absolute;inset:0;pointer-events:none}
+
+/* ---------- desktop icons ---------- */
+#icons{position:absolute;left:8px;top:10px;width:84px;z-index:1}
+.dicon{height:80px;display:flex;flex-direction:column;align-items:center;padding-top:4px;cursor:default}
+.dicon .dic{width:42px;height:42px}
+.dicon .dic svg{width:100%;height:100%;display:block;filter:drop-shadow(1px 1px 1px rgba(0,0,0,.45))}
+.dicon .lbl{margin-top:4px;color:#fff;text-align:center;line-height:13px;text-shadow:1px 1px 2px rgba(0,0,0,.85);padding:1px 3px}
+.dicon.sel{background:rgba(49,106,197,.45);outline:1px dotted rgba(255,255,255,.9)}
+.dicon.sel .lbl{background:#316ac5;text-shadow:none}
+
+/* ---------- windows ---------- */
+.win{position:absolute;pointer-events:auto;min-width:160px;min-height:100px;display:flex;flex-direction:column;overflow:hidden;
+  background:#ECE9D8;border:3px solid #0831d0;border-radius:8px 8px 3px 3px;box-shadow:3px 3px 8px rgba(0,0,0,.4)}
+.win.inactive{border-color:#7289c8}
+.titlebar{flex:none;height:26px;display:flex;align-items:center;gap:4px;padding:0 3px 0 7px;border-radius:5px 5px 0 0;
+  background:linear-gradient(180deg,#0953cf 0%,#2f82e8 40%,#1d6bdc 90%,#0c59d4 100%)}
+.win.inactive .titlebar{background:linear-gradient(180deg,#8a9fd8,#a9bce6)}
+.titlebar .ticon{width:16px;height:16px;flex:none}
+.titlebar .ticon svg{width:100%;height:100%;display:block}
+.titlebar .title{flex:1;font-weight:bold;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:1px 1px 1px rgba(0,0,0,.4)}
+.win.inactive .titlebar .title{color:#eef1fb;text-shadow:none}
+.tbtns{display:flex;gap:1px;flex:none}
+.tbtn{position:relative;width:21px;height:21px;border:1px solid #fff;border-radius:3px;padding:0;cursor:default;
+  background:linear-gradient(180deg,#4b91ec 0%,#2a6fdc 45%,#1b5ecc 90%,#1554c0 100%)}
+.tbtn:active{filter:brightness(.85)}
+.tbtn.close{background:linear-gradient(180deg,#ef9068 0%,#d84e22 45%,#c53a15 90%,#b53010 100%)}
+.tbtn span{position:absolute;inset:0;display:block}
+.tbtn.close span::before,.tbtn.close span::after{content:'';position:absolute;left:50%;top:50%;width:11px;height:2px;background:#fff}
+.tbtn.close span::before{transform:translate(-50%,-50%) rotate(45deg)}
+.tbtn.close span::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.tbtn.min::after{content:'';position:absolute;left:5px;right:5px;bottom:4px;height:2px;background:#fff}
+.tbtn.max::after{content:'';position:absolute;left:4px;right:4px;top:4px;bottom:5px;border:1px solid #fff;border-top:2px solid #fff}
+.win.maxed .tbtn.max::before{content:'';position:absolute;left:6px;top:3px;width:8px;height:6px;border:1px solid #fff;border-top:2px solid #fff}
+.win.maxed .tbtn.max::after{left:5px;right:9px;top:5px;bottom:6px;border-top-width:1px}
+
+/* ---------- taskbar ---------- */
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:30px;z-index:90000;display:flex;align-items:stretch;
+  border-top:1px solid #0c3a94;
+  background:linear-gradient(180deg,#5c8ce8 0%,#2f62d6 6%,#2456c6 50%,#1b46ad 100%)}
+#startBtn{flex:none;height:26px;margin:2px 4px 2px 3px;padding:0 18px 0 12px;
+  border:1px solid #1c6b28;border-radius:0 9px 9px 0;cursor:default;
+  background:linear-gradient(180deg,#56b232 0%,#8ed05a 45%,#4ea82c 90%,#3f9122 100%);
+  color:#fff;font:bold italic 15px Tahoma,'Segoe UI',sans-serif;letter-spacing:.5px;text-shadow:1px 1px 2px rgba(0,0,0,.6)}
+#startBtn.active,#startBtn:active{background:linear-gradient(180deg,#3f9122,#56b232);box-shadow:inset 1px 2px 5px rgba(0,0,0,.45)}
+#taskBtns{flex:1;display:flex;align-items:center;overflow:hidden;padding:0 2px}
+.tskbtn{flex:none;height:26px;min-width:150px;max-width:190px;margin-left:2px;padding:0 8px;
+  display:flex;align-items:center;gap:5px;overflow:hidden;cursor:default;color:#fff;
+  background:linear-gradient(180deg,#6f9cec 0%,#4a7ce0 40%,#3a6bd8 90%,#315fcc 100%);
+  border:1px solid #2350b4;border-radius:3px}
+.tskbtn .ticon{width:14px;height:14px;flex:none}
+.tskbtn .ticon svg{width:100%;height:100%;display:block}
+.tskbtn .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tskbtn.active{background:linear-gradient(180deg,#2f5cc0,#1d43a0);box-shadow:inset 1px 2px 4px rgba(0,0,0,.5)}
+#tray{flex:none;display:flex;align-items:center;padding:0 12px 0 10px;height:26px;margin:2px 0;
+  border-left:1px solid #1170b4;
+  background:linear-gradient(180deg,#31a8e8 0%,#1b8ed8 45%,#1178c4 90%,#0e6cb8 100%)}
+#clock{color:#fff;font-weight:bold;text-shadow:1px 1px 1px rgba(0,0,0,.5)}
+
+/* ---------- start menu ---------- */
+#startmenu{position:fixed;left:3px;bottom:31px;width:392px;z-index:95000;display:none;background:#d6d2e4;
+  border:3px solid #0831d0;border-bottom:none;border-radius:9px 9px 0 0;box-shadow:3px 3px 8px rgba(0,0,0,.45)}
+#startmenu.open{display:block}
+.sm-head{height:54px;display:flex;align-items:center;gap:9px;padding:0 10px;border-radius:6px 6px 0 0;border-bottom:2px solid #fff;
+  background:linear-gradient(180deg,#1257d8 0%,#2f6fdd 60%,#1a55cc 100%)}
+.sm-head .avatar{width:36px;height:36px;background:#fff;border:1px solid #0c3a94;flex:none;display:block}
+.sm-head .avatar svg{width:100%;height:100%;display:block}
+.sm-user{color:#fff;font:bold 15px Tahoma,sans-serif;text-shadow:1px 1px 2px rgba(0,0,0,.5)}
+.sm-body{display:flex}
+.sm-left{flex:1;padding:6px 4px 10px;border-right:1px solid #fff;background:linear-gradient(180deg,#3b72dd,#2456c4)}
+.sm-right{flex:1;padding:6px 4px 10px;background:#d6d2e4}
+.sm-item{display:flex;align-items:center;gap:8px;padding:5px 8px;cursor:default;color:#fff;border-radius:2px}
+.sm-item:hover{background:#2a5cc8;outline:1px solid #1c4ab0}
+.sm-item .sm-ic{width:32px;height:32px;flex:none}
+.sm-item .sm-ic svg{width:100%;height:100%;display:block}
+.sm-item .sm-txt{white-space:nowrap}
+.sm-right .sm-item{color:#000}
+.sm-right .sm-item .sm-ic{width:20px;height:20px}
+.sm-right .sm-item:hover{background:#316ac5;color:#fff}
+.sm-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:6px 10px;border-top:1px solid #fff;
+  background:linear-gradient(180deg,#3b72dd,#2456c4)}
+.sm-foot .sm-ic{width:18px;height:18px;display:inline-flex}
+.sm-foot .sm-ic svg{width:100%;height:100%;display:block}
+.sm-loff,.sm-power{display:flex;align-items:center;gap:6px;color:#fff;font-weight:bold;padding:4px 10px;cursor:default}
+.sm-loff{background:none;border:none}
+.sm-loff:hover{background:#1c4ab0}
+.sm-power{border:1px solid #fff;border-radius:2px;background:linear-gradient(180deg,#e06038,#c04018)}
+.sm-power:hover{filter:brightness(1.12)}
+
+/* ---------- menu bars & dropdowns ---------- */
+.menubar{flex:none;display:flex;align-items:center;background:#ECE9D8;padding:1px 2px;border-bottom:1px solid #d0ccc0}
+.menu{position:relative}
+.menu .mt{display:block;padding:3px 9px;cursor:default}
+.menu .mt:hover,.menu.open .mt{background:#316ac5;color:#fff}
+.dropdown{display:none;position:absolute;left:-2px;top:100%;min-width:150px;z-index:60;padding:2px;
+  background:#f4f2ec;border:1px solid #9a9a8a;box-shadow:2px 2px 5px rgba(0,0,0,.35)}
+.menu.open .dropdown{display:block}
+.item{padding:4px 18px 4px 22px;position:relative;white-space:nowrap;cursor:default}
+.item:hover{background:#316ac5;color:#fff}
+.item .chk{position:absolute;left:7px}
+.sep{height:1px;background:#d0ccc0;margin:3px 2px}
+
+/* ---------- My Computer ---------- */
+.mc,.rb,.np,.calc,.ms{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:#ECE9D8}
+.mc{align-items:center;justify-content:center;padding:14px;gap:16px}
+.drive{display:flex;align-items:center;gap:12px;width:86%}
+.drive .dico{width:36px;height:26px;flex:none}
+.drive .dico svg{width:100%;height:100%;display:block}
+.dinfo{flex:1;min-width:0}
+.dname{margin-bottom:3px}
+.dtrack{height:13px;background:#fff;border:1px solid #8a8a7a;box-shadow:inset 1px 1px 1px rgba(0,0,0,.15)}
+.dfill{height:100%;background:linear-gradient(180deg,#6fa8ec,#2b69c8)}
+.dsize{margin-top:3px;color:#444}
+.rb{align-items:center;justify-content:center}
+.rb-inner{display:flex;flex-direction:column;align-items:center;gap:10px;color:#333}
+.rb-inner svg{width:46px;height:46px}
+
+/* ---------- Notepad ---------- */
+.np{background:#fff}
+.np textarea{flex:1;min-height:0;resize:none;border:none;outline:none;padding:4px 6px;background:#fff;
+  font:12px 'Lucida Console',Consolas,'Courier New',monospace}
+.np textarea.nowrap{white-space:pre;overflow-x:auto}
+
+/* ---------- Calculator ---------- */
+.calc{gap:6px;padding:6px}
+.calc-disp{flex:none;height:34px;background:#fff;border:1px solid #8a8a7a;box-shadow:inset 1px 1px 2px rgba(0,0,0,.2);
+  display:flex;align-items:center;justify-content:flex-end;padding:0 6px;white-space:nowrap;overflow:hidden;
+  font:bold 15px 'Lucida Console',Consolas,monospace}
+.calc-keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:4px}
+.calc-keys button{border:1px solid #8a8a7a;border-radius:2px;padding:0;cursor:default;font:bold 12px Tahoma,sans-serif;
+  background:linear-gradient(180deg,#f8f6f0,#dcd8cc)}
+.calc-keys button:active{background:#cfcab8;box-shadow:inset 1px 1px 2px rgba(0,0,0,.3)}
+.calc-keys .span4{grid-column:span 4}
+
+/* ---------- Minesweeper ---------- */
+.ms-panel{flex:none;margin:8px;padding:6px;background:#c0c0c0;
+  border:2px solid;border-color:#fff #7a7a7a #7a7a7a #fff}
+.ms-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding:4px 6px;background:#c0c0c0;
+  border:2px solid;border-color:#7a7a7a #fff #fff #7a7a7a}
+.led{width:50px;background:#000;color:#f30;font:bold 20px/1 'Courier New',monospace;text-align:center;letter-spacing:2px;padding:3px 0;
+  border:2px solid;border-color:#7a7a7a #fff #fff #7a7a7a}
+.face{width:32px;height:32px;border:2px solid;border-color:#fff #7a7a7a #7a7a7a #fff;background:#c0c0c0;padding:0;cursor:default}
+.face:active{border-color:#7a7a7a #fff #fff #7a7a7a}
+.face svg{width:24px;height:24px;display:block}
+.ms-grid{display:grid;grid-template-columns:repeat(9,22px);margin:0 auto;background:#c0c0c0;
+  border:2px solid;border-color:#7a7a7a #fff #fff #7a7a7a}
+.cell{width:22px;height:22px;display:flex;align-items:center;justify-content:center;padding:0;cursor:default;
+  border:2px solid;border-color:#fff #7a7a7a #7a7a7a #fff;background:#c0c0c0;font:bold 14px Tahoma,sans-serif}
+.cell.rev{border:1px solid #9a9a9a;background:#c6c6c6}
+.cell.boom{background:#e03424}
+.cell svg{width:14px;height:14px;display:block}
+.n1{color:#0000ff}.n2{color:#008000}.n3{color:#ff0000}.n4{color:#000080}
+.n5{color:#800000}.n6{color:#008080}.n7{color:#000}.n8{color:#808080}
+
+/* ---------- dialogs ---------- */
+.ovl{position:fixed;inset:0;z-index:99000}
+.dlg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:340px;
+  background:#ECE9D8;border:3px solid #0831d0;border-radius:8px 8px 3px 3px;box-shadow:3px 3px 8px rgba(0,0,0,.45)}
+.dlg .titlebar{height:24px}
+.dbody{padding:14px;display:flex;flex-direction:column;gap:8px}
+.dlginput{font:11px Tahoma,sans-serif;padding:3px 4px;border:1px solid #7a93c8;background:#fff}
+.dlgbtns{display:flex;justify-content:flex-end;gap:6px;padding:10px 12px;border-top:1px solid #d0ccc0;background:#ECE9D8}
+.dlgbtn{width:75px;height:24px;border:1px solid #003c74;cursor:default;
+  background:linear-gradient(180deg,#f4f2ec,#d8d4c8)}
+.dlgbtn.primary{background:linear-gradient(180deg,#e8f0fc,#c4dafc);font-weight:bold}
+.dlgbtn:active{box-shadow:inset 1px 1px 2px rgba(0,0,0,.3)}
+.dlgmsg{padding:2px 0}
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div id="icons">
+    <div class="dicon" data-app="mycomputer"><span class="dic" data-ic="mycomputer"></span><span class="lbl">My Computer</span></div>
+    <div class="dicon" data-app="recyclebin"><span class="dic" data-ic="recycle"></span><span class="lbl">Recycle Bin</span></div>
+    <div class="dicon" data-app="notepad"><span class="dic" data-ic="notepad"></span><span class="lbl">Notepad</span></div>
+    <div class="dicon" data-app="calculator"><span class="dic" data-ic="calculator"></span><span class="lbl">Calculator</span></div>
+    <div class="dicon" data-app="minesweeper"><span class="dic" data-ic="minesweeper"></span><span class="lbl">Minesweeper</span></div>
+  </div>
+  <div id="windows"></div>
+  <div id="startmenu">
+    <div class="sm-head">
+      <span class="avatar" data-ic="avatar"></span>
+      <span class="sm-user">User</span>
+    </div>
+    <div class="sm-body">
+      <div class="sm-left">
+        <div class="sm-item" data-app="notepad"><span class="sm-ic" data-ic="notepad"></span><span class="sm-txt">Notepad</span></div>
+        <div class="sm-item" data-app="calculator"><span class="sm-ic" data-ic="calculator"></span><span class="sm-txt">Calculator</span></div>
+        <div class="sm-item" data-app="minesweeper"><span class="sm-ic" data-ic="minesweeper"></span><span class="sm-txt">Minesweeper</span></div>
+      </div>
+      <div class="sm-right">
+        <div class="sm-item" data-app="docs"><span class="sm-ic" data-ic="folder"></span><span class="sm-txt"><b>My</b> Documents</span></div>
+        <div class="sm-item" data-app="mycomputer"><span class="sm-ic" data-ic="mycomputer"></span><span class="sm-txt"><b>My</b> Computer</span></div>
+        <div class="sm-item" data-app="cp"><span class="sm-ic" data-ic="controlpanel"></span><span class="sm-txt"><b>Control</b> Panel</span></div>
+      </div>
+    </div>
+    <div class="sm-foot">
+      <button class="sm-loff" type="button"><span class="sm-ic" data-ic="logo"></span>Log Off</button>
+      <button class="sm-power" type="button"><span class="sm-ic" data-ic="power"></span>Turn Off Computer</button>
+    </div>
+  </div>
+</div>
+<div id="taskbar">
+  <button id="startBtn" type="button">start</button>
+  <div id="taskBtns"></div>
+  <div id="tray"><span id="clock"></span></div>
+</div>
+<script>
+'use strict';
+/* ================= helpers ================= */
+function $(s, r) { return (r || document).querySelector(s); }
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function pad3(n) { n = Math.max(0, Math.min(999, n | 0)); return (n < 10 ? '00' : n < 100 ? '0' : '') + n; }
+function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+/* ================= safe name/value store ================= */
+const store = (function () {
+  const P = 'xpnotepad.';
+  function lsWorks() {
+    try { const t = P + '_t'; window.localStorage.setItem(t, '1'); window.localStorage.removeItem(t); return true; }
+    catch (e) { return false; }
+  }
+  if (lsWorks()) {
+    return {
+      names: function () {
+        try {
+          const out = [];
+          for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (k && k.indexOf(P) === 0) out.push(k.slice(P.length));
+          }
+          return out.sort();
+        } catch (e) { return []; }
+      },
+      get: function (n) { try { return window.localStorage.getItem(P + n); } catch (e) { return null; } },
+      set: function (n, v) { try { window.localStorage.setItem(P + n, v); return true; } catch (e) { return false; } }
+    };
+  }
+  const m = {};
+  return {
+    names: function () { return Object.keys(m).sort(); },
+    get: function (n) { return (n in m) ? m[n] : null; },
+    set: function (n, v) { m[n] = v; return true; }
+  };
+})();
+
+/* ================= icons (inline SVG) ================= */
+const ICONS = {
+mycomputer:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+'<rect x="3" y="4" width="26" height="19" rx="2" fill="#d5dbe4" stroke="#4a5a6e"/>' +
+'<rect x="6" y="7" width="20" height="13" fill="#3a76c8"/>' +
+'<rect x="8" y="9" width="16" height="4" fill="#6fa0e0"/>' +
+'<rect x="13" y="23" width="6" height="3" fill="#9aa7b8"/>' +
+'<rect x="8" y="26" width="16" height="3" rx="1" fill="#c2ccd8" stroke="#4a5a6e"/>' +
+'</svg>',
+recycle:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+'<ellipse cx="16" cy="7" rx="10" ry="3.2" fill="#dde6ef" stroke="#4a5a6e"/>' +
+'<path d="M6.5 7c.8 12 2.6 18.5 4 21h11c1.4-2.5 3.2-9 4-21" fill="#c3d0de" stroke="#4a5a6e"/>' +
+'<path d="M11 12l2.6 9M16 13v9M21 12l-2.6 9" stroke="#6a86a8" stroke-width="1.4" fill="none"/>' +
+'<path d="M12.5 16l3.5 2.5 3.5-2.5" stroke="#3a8a3a" stroke-width="1.6" fill="none"/>' +
+'</svg>',
+notepad:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+'<rect x="7" y="3" width="18" height="26" fill="#fff" stroke="#6a7a8e"/>' +
+'<path d="M19 3l6 6h-6z" fill="#d8e4f0" stroke="#6a7a8e"/>' +
+'<g stroke="#4a78c0" stroke-width="1.4">' +
+'<line x1="10.5" y1="13" x2="21" y2="13"/>' +
+'<line x1="10.5" y1="17" x2="22.5" y2="17"/>' +
+'<line x1="10.5" y1="21" x2="22.5" y2="21"/>' +
+'<line x1="10.5" y1="25" x2="18" y2="25"/>' +
+'</g></svg>',
+calculator:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+'<rect x="7" y="2.5" width="18" height="27" rx="2" fill="#efe9d8" stroke="#5a5a4a"/>' +
+'<rect x="9.5" y="5.5" width="13" height="5.5" fill="#c8e0c0" stroke="#5a5a4a"/>' +
+'<g fill="#7a7a6a">' +
+'<rect x="9" y="13.5" width="4" height="3" rx="0.5"/><rect x="14" y="13.5" width="4" height="3" rx="0.5"/><rect x="19" y="13.5" width="4" height="3" rx="0.5"/>' +
+'<rect x="9" y="18.5" width="4" height="3" rx="0.5"/><rect x="14" y="18.5" width="4" height="3" rx="0.5"/><rect x="19" y="18.5" width="4" height="3" rx="0.5"/>' +
+'<rect x="9" y="23.5" width="4" height="3" rx="0.5"/><rect x="14" y="23.5" width="4" height="3" rx="0.5"/><rect x="19" y="23.5" width="4" height="3" rx="0.5"/>' +
+'</g></svg>',
+minesweeper:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+'<g stroke="#222" stroke-width="2.2" stroke-linecap="round">' +
+'<line x1="16" y1="3.5" x2="16" y2="28.5"/><line x1="3.5" y1="16" x2="28.5" y2="16"/>' +
+'<line x1="7.2" y1="7.2" x2="24.8" y2="24.8"/><line x1="24.8" y1="7.2" x2="7.2" y2="24.8"/>' +
+'</g>' +
+'<circle cx="16" cy="16" r="8.5" fill="#222"/>' +
+'<circle cx="13.4" cy="13.4" r="2.6" fill="#777"/>' +
+'</svg>',
+folder:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+'<path d="M3 8h11l3 3h12v16H3z" fill="#e8b84a" stroke="#8a6a1a"/>' +
+'<path d="M3 12h26v15H3z" fill="#f8d070" stroke="#8a6a1a"/>' +
+'</svg>',
+controlpanel:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+'<rect x="3" y="4" width="26" height="17" rx="2" fill="#d5dbe4" stroke="#4a5a6e"/>' +
+'<rect x="6" y="7" width="20" height="11" fill="#eef4fa"/>' +
+'<circle cx="21" cy="25" r="6" fill="#d8c060" stroke="#6a5a1a"/>' +
+'<circle cx="21" cy="25" r="2.6" fill="#f4e8b0" stroke="#6a5a1a"/>' +
+'<g stroke="#6a5a1a" stroke-width="1.6"><line x1="21" y1="18.5" x2="21" y2="21"/><line x1="21" y1="29" x2="21" y2="31.5"/><line x1="14.5" y1="25" x2="17" y2="25"/><line x1="25" y1="25" x2="27.5" y2="25"/></g>' +
+'</svg>',
+drive:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 24">' +
+'<rect x="2" y="4" width="32" height="16" rx="2" fill="#d5dbe4" stroke="#4a5a6e"/>' +
+'<rect x="5" y="8" width="18" height="4" fill="#b8c2d0"/>' +
+'<circle cx="29" cy="15.5" r="1.8" fill="#3a9a3a"/>' +
+'</svg>',
+avatar:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">' +
+'<rect width="40" height="40" fill="#fff"/>' +
+'<circle cx="20" cy="14" r="7.5" fill="#5a90d0"/>' +
+'<path d="M5 39c2.5-10 9-14.5 15-14.5S32.5 29 35 39z" fill="#5a90d0"/>' +
+'</svg>',
+logo:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">' +
+'<rect x="2" y="2" width="10" height="16" fill="#c8d8f0" stroke="#3a6ac8"/>' +
+'<path d="M12 10h7" stroke="#d04020" stroke-width="2"/>' +
+'<path d="M15.5 6.5L19 10l-3.5 3.5" stroke="#d04020" stroke-width="2" fill="none"/>' +
+'</svg>',
+power:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">' +
+'<circle cx="10" cy="10" r="8" fill="#e06038" stroke="#a03818"/>' +
+'<path d="M10 4.5v6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
+'<path d="M6 6.5a6.5 6.5 0 1 0 8 0" stroke="#fff" stroke-width="2" fill="none"/>' +
+'</svg>',
+flag:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
+'<path d="M6 1.5V14.5" stroke="#444" stroke-width="1.6"/>' +
+'<path d="M6 1.5h7.5L10.7 4.7 13.5 8H6z" fill="#d02020"/>' +
+'<path d="M3 14.5h10" stroke="#444" stroke-width="1.6"/>' +
+'</svg>',
+mine:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
+'<g stroke="#111" stroke-width="1.3">' +
+'<path d="M8 1v14M1 8h14M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6"/>' +
+'</g>' +
+'<circle cx="8" cy="8" r="4.6" fill="#111"/>' +
+'<circle cx="6.6" cy="6.6" r="1.4" fill="#666"/>' +
+'</svg>',
+faceOk:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
+'<circle cx="12" cy="12" r="10" fill="#ffe23e" stroke="#b8901a"/>' +
+'<circle cx="8.5" cy="9.5" r="1.5" fill="#222"/><circle cx="15.5" cy="9.5" r="1.5" fill="#222"/>' +
+'<path d="M7.5 14c1.5 2.6 7.5 2.6 9 0" stroke="#222" stroke-width="1.7" fill="none" stroke-linecap="round"/>' +
+'</svg>',
+faceWin:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
+'<circle cx="12" cy="12" r="10" fill="#ffe23e" stroke="#b8901a"/>' +
+'<circle cx="8.5" cy="9.5" r="1.5" fill="#222"/><circle cx="15.5" cy="9.5" r="1.5" fill="#222"/>' +
+'<path d="M7 13.5c1 4 9 4 10 0z" fill="#6a3a1a"/>' +
+'</svg>',
+faceLose:
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
+'<circle cx="12" cy="12" r="10" fill="#ffe23e" stroke="#b8901a"/>' +
+'<g stroke="#222" stroke-width="1.5" stroke-linecap="round">' +
+'<path d="M6.3 7.5l3.2 3.2M9.5 7.5l-3.2 3.2"/><path d="M14.3 7.5l3.2 3.2M17.5 7.5l-3.2 3.2"/>' +
+'</g>' +
+'<path d="M8 17.5c1.5-2.2 6.5-2.2 8 0" stroke="#222" stroke-width="1.7" fill="none"/>' +
+'</svg>'
+};
+document.querySelectorAll('[data-ic]').forEach(function (el) {
+  const k = el.getAttribute('data-ic');
+  if (ICONS[k]) el.innerHTML = ICONS[k];
+});
+
+/* ================= global state ================= */
+const TASKBAR_H = 30;
+const wins = new Map();
+let zTop = 100, activeWin = null, cascade = 0;
+let dialogOpen = false;
+let menuOpenCount = 0;
+let startOpen = false;
+let selIcon = null;
+
+/* ================= window manager ================= */
+function area() { return { w: window.innerWidth, h: window.innerHeight - TASKBAR_H }; }
+
+function updateTaskbar() {
+  wins.forEach(function (win) {
+    win.btn.classList.toggle('active', win === activeWin && !win.min);
+    win.el.classList.toggle('inactive', win !== activeWin);
+  });
+}
+
+function pickActive() {
+  let best = null, bz = -1;
+  wins.forEach(function (win) {
+    if (win.min) return;
+    const z = parseInt(win.el.style.zIndex || '0', 10) || 0;
+    if (z > bz) { bz = z; best = win; }
+  });
+  activeWin = best;
+  updateTaskbar();
+}
+
+function bringToFront(win) {
+  if (zTop > 80000) {
+    zTop = 20;
+    wins.forEach(function (w) { w.el.style.zIndex = String(++zTop); });
+  }
+  if (win.min) { win.min = false; win.el.style.display = ''; }
+  win.el.style.zIndex = String(++zTop);
+  activeWin = win;
+  if (win.onActivate) { try { win.onActivate(); } catch (e) {} }
+  updateTaskbar();
+  try { win.el.focus({ preventScroll: true }); } catch (e) { win.el.focus(); }
+}
+
+function minimizeWin(win) {
+  win.min = true;
+  win.el.style.display = 'none';
+  if (activeWin === win) pickActive(); else updateTaskbar();
+}
+
+function applyGeom(win) {
+  const a = area();
+  if (win.max) {
+    win.el.style.left = '0px'; win.el.style.top = '0px';
+    win.el.style.width = a.w + 'px'; win.el.style.height = a.h + 'px';
+  } else {
+    const r = win.rect;
+    win.el.style.left = r.l + 'px'; win.el.style.top = r.t + 'px';
+    win.el.style.width = r.w + 'px'; win.el.style.height = r.h + 'px';
+  }
+}
+
+function setMax(win, on) {
+  win.max = on;
+  win.el.classList.toggle('maxed', on);
+  applyGeom(win);
+}
+
+function closeWin(win) {
+  wins.delete(win.app);
+  if (win.cleanup) { try { win.cleanup(); } catch (e) {} }
+  win.el.remove();
+  win.btn.remove();
+  if (activeWin === win) pickActive(); else updateTaskbar();
+}
+
+function openApp(key) {
+  deselect();
+  const existing = wins.get(key);
+  if (existing) { bringToFront(existing); return; }
+  const app = APPS[key];
+  if (!app) return;
+  const a = area();
+  const w = Math.min(app.w, a.w - 8), h = Math.min(app.h, a.h - 8);
+  let l = 70 + (cascade % 5) * 34, t = 40 + (cascade % 5) * 26;
+  cascade++;
+  l = Math.max(4, Math.min(l, a.w - w));
+  t = Math.max(4, Math.min(t, a.h - h));
+  const win = { app: key, min: false, max: false, rect: { l: l, t: t, w: w, h: h } };
+
+  const elw = document.createElement('div');
+  elw.className = 'win';
+  elw.tabIndex = 0;
+  elw.innerHTML =
+    '<div class="titlebar">' +
+      '<span class="ticon">' + app.icon + '</span>' +
+      '<span class="title"></span>' +
+      '<span class="tbtns">' +
+        '<button class="tbtn min" type="button" aria-label="Minimize"></button>' +
+        '<button class="tbtn max" type="button" aria-label="Maximize"></button>' +
+        '<button class="tbtn close" type="button" aria-label="Close"><span></span></button>' +
+      '</span>' +
+    '</div>';
+  const titleEl = $('.title', elw);
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'tskbtn';
+  btn.innerHTML = '<span class="ticon">' + app.icon + '</span><span class="lbl"></span>';
+  btn.addEventListener('click', function () {
+    if (win === activeWin && !win.min) minimizeWin(win);
+    else bringToFront(win);
+  });
+
+  win.el = elw;
+  win.btn = btn;
+  $('#taskBtns').appendChild(btn);
+  win.setTitle = function (txt) {
+    titleEl.textContent = txt;
+    btn.querySelector('.lbl').textContent = txt;
+  };
+
+  const body = app.build(win);
+  elw.appendChild(body);
+  $('#windows').appendChild(elw);
+  wins.set(key, win);
+  win.setTitle(app.title);
+
+  elw.addEventListener('mousedown', function () { bringToFront(win); }, true);
+
+  const tb = $('.titlebar', elw);
+  tb.addEventListener('mousedown', function (e) {
+    if (e.button !== 0) return;
+    if (e.target.closest('.tbtn')) return;
+    e.preventDefault();
+    const r = elw.getBoundingClientRect();
+    const ox = e.clientX - r.left, oy = e.clientY - r.top;
+    const move = function (ev) {
+      if (win.max) return;
+      const a2 = area();
+      let nl = ev.clientX - ox, nt = ev.clientY - oy;
+      nl = Math.max(0, Math.min(nl, a2.w - r.width));
+      nt = Math.max(0, Math.min(nt, a2.h - r.height));
+      win.rect.l = nl; win.rect.t = nt;
+      elw.style.left = nl + 'px'; elw.style.top = nt + 'px';
+    };
+    const up = function () {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  });
+  tb.addEventListener('dblclick', function (e) {
+    if (e.target.closest('.tbtn')) return;
+    setMax(win, !win.max);
+  });
+
+  $('.tbtn.min', elw).addEventListener('click', function (e) { e.stopPropagation(); minimizeWin(win); });
+  $('.tbtn.max', elw).addEventListener('click', function (e) { e.stopPropagation(); setMax(win, !win.max); });
+  $('.tbtn.close', elw).addEventListener('click', function (e) { e.stopPropagation(); closeWin(win); });
+
+  applyGeom(win);
+  bringToFront(win);
+}
+
+window.addEventListener('resize', function () {
+  wins.forEach(function (win) {
+    if (win.max) { applyGeom(win); return; }
+    const a = area();
+    win.rect.w = Math.min(win.rect.w, a.w);
+    win.rect.h = Math.min(win.rect.h, a.h);
+    win.rect.l = Math.max(0, Math.min(win.rect.l, a.w - win.rect.w));
+    win.rect.t = Math.max(0, Math.min(win.rect.t, a.h - win.rect.h));
+    applyGeom(win);
+  });
+});
+
+/* ================= dialog system ================= */
+function dialog(opts) {
+  return new Promise(function (resolve) {
+    dialogOpen = true;
+    const ov = document.createElement('div');
+    ov.className = 'ovl';
+    const d = document.createElement('div');
+    d.className = 'dlg';
+    d.innerHTML = '<div class="titlebar"><span class="title"></span></div><div class="dbody"></div><div class="dlgbtns"></div>';
+    $('.title', d).textContent = opts.title;
+    const bb = $('.dbody', d);
+    if (typeof opts.body === 'string') bb.innerHTML = opts.body;
+    else if (opts.body) bb.appendChild(opts.body);
+    const bt = $('.dlgbtns', d);
+    let firstInput = null;
+    opts.buttons.forEach(function (b) {
+      const elb = document.createElement('button');
+      elb.type = 'button';
+      elb.className = 'dlgbtn' + (b[2] ? ' primary' : '');
+      elb.textContent = b[0];
+      elb.addEventListener('click', function () { finish(b[1]); });
+      bt.appendChild(elb);
+    });
+    ov.appendChild(d);
+    document.body.appendChild(ov);
+    const input = d.querySelector('input, select');
+    if (input) {
+      firstInput = input;
+      setTimeout(function () {
+        input.focus();
+        if (input.tagName === 'INPUT') input.select();
+      }, 0);
+    }
+    const onKey = function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(null); }
+      else if (e.key === 'Enter' && input && input.tagName === 'INPUT') { e.preventDefault(); e.stopPropagation(); finish(1); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    function finish(v) {
+      document.removeEventListener('keydown', onKey, true);
+      let data = null;
+      if (opts.collect) { try { data = opts.collect(d); } catch (e) {} }
+      ov.remove();
+      dialogOpen = false;
+      resolve({ v: v, data: data });
+    }
+  });
+}
+
+/* ================= menu bar helper ================= */
+function setupMenubar(bar) {
+  let open = null;
+  function close() {
+    if (!open) return;
+    open.classList.remove('open');
+    open = null;
+    menuOpenCount--;
+  }
+  function openM(m) {
+    if (open === m) { close(); return; }
+    close();
+    open = m;
+    m.classList.add('open');
+    menuOpenCount++;
+  }
+  bar.addEventListener('mousedown', function (e) {
+    if (e.target.closest('.item')) return;
+    const m = e.target.closest('.menu');
+    if (m) openM(m); else close();
+    e.preventDefault();
+  });
+  bar.addEventListener('mouseover', function (e) {
+    if (!open) return;
+    const m = e.target.closest('.menu');
+    if (m && m !== open) openM(m);
+  });
+  document.addEventListener('mousedown', function (e) {
+    if (!bar.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && open) { close(); e.stopPropagation(); e.preventDefault(); }
+  }, true);
+}
+
+/* ================= applications ================= */
+const APPS = {
+
+mycomputer: {
+  title: 'My Computer', w: 380, h: 230, icon: ICONS.mycomputer,
+  build: function () {
+    const d = document.createElement('div');
+    d.className = 'mc';
+    d.innerHTML =
+      '<div class="drive"><span class="dico">' + ICONS.drive + '</span>' +
+        '<span class="dinfo">' +
+          '<span class="dname">Local Disk (C:)</span>' +
+          '<div class="dtrack"><div class="dfill" style="width:31%"></div></div>' +
+          '<span class="dsize">12.4 GB free of 40 GB</span>' +
+        '</span></div>' +
+      '<div class="drive"><span class="dico">' + ICONS.drive + '</span>' +
+        '<span class="dinfo">' +
+          '<span class="dname">Removable Disk (D:)</span>' +
+          '<div class="dtrack"><div class="dfill" style="width:79%"></div></div>' +
+          '<span class="dsize">78.9 GB free of 100 GB</span>' +
+        '</span></div>';
+    return d;
+  }
+},
+
+recyclebin: {
+  title: 'Recycle Bin', w: 320, h: 200, icon: ICONS.recycle,
+  build: function () {
+    const d = document.createElement('div');
+    d.className = 'rb';
+    d.innerHTML = '<div class="rb-inner">' + ICONS.recycle + '<div>Recycle Bin is empty</div></div>';
+    return d;
+  }
+},
+
+notepad: {
+  title: 'Untitled - Notepad', w: 460, h: 340, icon: ICONS.notepad,
+  build: function (win) {
+    const d = document.createElement('div');
+    d.className = 'np';
+    d.innerHTML =
+      '<div class="menubar">' +
+        '<div class="menu"><span class="mt">File</span>' +
+          '<div class="dropdown">' +
+            '<div class="item" data-a="new">New</div>' +
+            '<div class="item" data-a="save">Save</div>' +
+            '<div class="item" data-a="open">Open</div>' +
+            '<div class="sep"></div>' +
+            '<div class="item" data-a="exit">Exit</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="menu"><span class="mt">Format</span>' +
+          '<div class="dropdown">' +
+            '<div class="item" data-a="wrap"><span class="chk">&#8730;</span>Word Wrap</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<textarea spellcheck="false" wrap="soft" aria-label="Notepad text"></textarea>';
+    const ta = $('textarea', d);
+    const chk = $('.chk', d);
+    let name = 'Untitled', dirty = false, wrapOn = true;
+
+    function update() { win.setTitle((dirty ? '*' : '') + name + ' - Notepad'); }
+    update();
+
+    const doNew = function () {
+      ta.value = '';
+      name = 'Untitled';
+      dirty = false;
+      update();
+      ta.focus();
+    };
+
+    const doSave = async function () {
+      const r = await dialog({
+        title: 'Save',
+        body: '<div>File name:</div><input type="text" class="dlginput" value="' + escHtml(name) + '">',
+        buttons: [['OK', 1, true], ['Cancel', 0, false]],
+        collect: function (root) { return $('.dlginput', root).value; }
+      });
+      if (r.v !== 1) return;
+      const nm = (r.data || '').trim();
+      if (!nm) return;
+      store.set(nm, ta.value);
+      name = nm;
+      dirty = false;
+      update();
+    };
+
+    const doOpen = async function () {
+      const names = store.names();
+      if (!names.length) {
+        await dialog({ title: 'Open', body: '<div class="dlgmsg">No saved files.</div>', buttons: [['OK', 1, true]] });
+        return;
+      }
+      const r = await dialog({
+        title: 'Open',
+        body: '<div>File name:</div><select class="dlginput">' + names.map(function (n) { return '<option>' + escHtml(n) + '</option>'; }).join('') + '</select>',
+        buttons: [['OK', 1, true], ['Cancel', 0, false]],
+        collect: function (root) { return $('.dlginput', root).value; }
+      });
+      if (r.v !== 1) return;
+      ta.value = store.get(r.data) || '';
+      name = r.data;
+      dirty = false;
+      update();
+    };
+
+    $('[data-a=new]', d).addEventListener('click', doNew);
+    $('[data-a=save]', d).addEventListener('click', doSave);
+    $('[data-a=open]', d).addEventListener('click', doOpen);
+    $('[data-a=exit]', d).addEventListener('click', function () { closeWin(win); });
+    $('[data-a=wrap]', d).addEventListener('click', function () {
+      wrapOn = !wrapOn;
+      chk.innerHTML = wrapOn ? '&#8730;' : '';
+      ta.wrap = wrapOn ? 'soft' : 'off';
+      ta.classList.toggle('nowrap', !wrapOn);
+    });
+
+    setupMenubar($('.menubar', d));
+    ta.addEventListener('input', function () {
+      if (!dirty) { dirty = true; update(); }
+    });
+    win.onActivate = function () {
+      try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+    };
+    return d;
+  }
+},
+
+calculator: {
+  title: 'Calculator', w: 236, h: 300, icon: ICONS.calculator,
+  build: function (win) {
+    const d = document.createElement('div');
+    d.className = 'calc';
+    d.innerHTML =
+      '<div class="calc-disp"><span>0</span></div>' +
+      '<div class="calc-keys">' +
+        '<button type="button" data-k="C">C</button><button type="button" data-k="CE">CE</button><button type="button" data-k="back">&#8592;</button><button type="button" data-k="sqrt">&radic;</button><button type="button" data-k="div">&divide;</button>' +
+        '<button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="pct">%</button><button type="button" data-k="mul">&times;</button>' +
+        '<button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="neg">&plusmn;</button><button type="button" data-k="sub">&minus;</button>' +
+        '<button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="dec">.</button><button type="button" data-k="add">+</button>' +
+        '<button type="button" data-k="zero" class="span4">0</button><button type="button" data-k="eq">=</button>' +
+      '</div>';
+    const disp = $('.calc-disp span', d);
+
+    let a = 0, op = null, entry = '0', started = false, fresh = true, err = null;
+    const num = function (s) { return parseFloat(s); };
+
+    function fmt(n) {
+      if (typeof n !== 'number' || !isFinite(n)) return 'Invalid input';
+      if (n === 0) return '0';
+      const abs = Math.abs(n);
+      if (abs >= 1e15 || abs < 1e-9) return n.toExponential(8).replace(/\.?0+e/, 'e');
+      return String(parseFloat(n.toPrecision(12)));
+    }
+    function show() { disp.textContent = err ? err : entry; }
+    function resetAll() { a = 0; op = null; entry = '0'; started = false; fresh = true; err = null; show(); }
+    function setErr(msg) { err = msg; a = 0; op = null; entry = '0'; started = false; fresh = true; show(); }
+    function compute(x, o, y) {
+      if (o === '+') return x + y;
+      if (o === '−') return x - y;
+      if (o === '×') return x * y;
+      if (o === '÷') {
+        if (y === 0) { setErr('Cannot divide by zero'); return null; }
+        return x / y;
+      }
+      return y;
+    }
+    function digit(k) {
+      if (err) resetAll();
+      if (fresh) { entry = '0'; started = false; fresh = false; }
+      if (!started) { entry = k; started = true; }
+      else if (entry.replace(/[-.]/g, '').length < 12) entry += k;
+      show();
+    }
+    function dot() {
+      if (err) resetAll();
+      if (fresh) { entry = '0'; started = false; fresh = false; }
+      if (!started) { entry = '0.'; started = true; }
+      else if (entry.indexOf('.') < 0) entry += '.';
+      show();
+    }
+    function opPress(o) {
+      if (err) return;
+      if (started && !fresh) {
+        if (op) { const r = compute(a, op, num(entry)); if (err) return; a = r; }
+        else a = num(entry);
+      }
+      op = o; entry = '0'; started = false; fresh = true; show();
+    }
+    function eq() {
+      if (err) return;
+      if (op && started && !fresh) {
+        const r = compute(a, op, num(entry));
+        if (err) return;
+        a = r; op = null; entry = fmt(r); started = false; fresh = true; show();
+      } else {
+        entry = fmt(num(entry)); started = false; fresh = true; show();
+      }
+    }
+    function neg() {
+      if (err) return;
+      if (started) {
+        if (entry === '0') { show(); return; }
+        entry = entry.charAt(0) === '-' ? entry.slice(1) : '-' + entry;
+      }
+      show();
+    }
+    function sqrt() {
+      if (err) resetAll();
+      const v = num(entry);
+      if (v < 0) { setErr('Invalid input'); return; }
+      entry = fmt(Math.sqrt(v)); started = true; fresh = false; show();
+    }
+    function pct() {
+      if (err) return;
+      const v = num(entry);
+      if (op === '+' || op === '−') entry = fmt(a * v / 100);
+      else entry = fmt(v / 100);
+      started = true; fresh = false; show();
+    }
+    function back() {
+      if (err) { resetAll(); return; }
+      if (!started) return;
+      let s = entry.slice(0, -1);
+      if (s === '' || s === '-') { s = '0'; started = false; }
+      else if (s === '0') { started = false; }
+      entry = s; show();
+    }
+    function ce() { if (err) return; entry = '0'; started = false; show(); }
+
+    function press(k) {
+      if (/^[0-9]$/.test(k)) { digit(k); return; }
+      switch (k) {
+        case 'C': resetAll(); break;
+        case 'CE': ce(); break;
+        case 'back': back(); break;
+        case 'sqrt': sqrt(); break;
+        case 'pct': pct(); break;
+        case 'neg': neg(); break;
+        case 'dec': dot(); break;
+        case 'zero': digit('0'); break;
+        case 'eq': eq(); break;
+        case 'add': opPress('+'); break;
+        case 'sub': opPress('−'); break;
+        case 'mul': opPress('×'); break;
+        case 'div': opPress('÷'); break;
+      }
+    }
+    d.addEventListener('click', function (e) {
+      const b = e.target.closest('button[data-k]');
+      if (b) press(b.getAttribute('data-k'));
+    });
+
+    win.onKey = function (e) {
+      const k = e.key;
+      let handled = true;
+      if (/^[0-9]$/.test(k)) press(k);
+      else if (k === '.') press('dec');
+      else if (k === '+') press('add');
+      else if (k === '-') press('sub');
+      else if (k === '*') press('mul');
+      else if (k === '/') press('div');
+      else if (k === 'Enter' || k === '=') press('eq');
+      else if (k === 'Backspace') press('back');
+      else if (k === 'Escape') press('C');
+      else if (k === 'Delete') press('CE');
+      else handled = false;
+      if (handled) e.preventDefault();
+    };
+    return d;
+  }
+},
+
+minesweeper: {
+  title: 'Minesweeper', w: 250, h: 348, icon: ICONS.minesweeper,
+  build: function (win) {
+    const N = 9, MINES = 10;
+    const d = document.createElement('div');
+    d.className = 'ms';
+    d.innerHTML =
+      '<div class="menubar">' +
+        '<div class="menu"><span class="mt">Game</span>' +
+          '<div class="dropdown"><div class="item" data-a="new">New Game</div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ms-panel">' +
+        '<div class="ms-top">' +
+          '<div class="led ledl">010</div>' +
+          '<button class="face" type="button" aria-label="New game"></button>' +
+          '<div class="led ledr">000</div>' +
+        '</div>' +
+        '<div class="ms-grid"></div>' +
+      '</div>';
+    const ledL = $('.ledl', d), ledR = $('.ledr', d);
+    const face = $('.face', d), gridEl = $('.ms-grid', d);
+
+    let g = [], over = false, placed = false, seconds = 0, timer = null;
+    const cells = [];
+    for (let i = 0; i < N * N; i++) {
+      const c = document.createElement('div');
+      c.className = 'cell';
+      c.addEventListener('click', function () { leftClick(i); });
+      c.addEventListener('contextmenu', function (e) { e.preventDefault(); rightClick(i); });
+      gridEl.appendChild(c);
+      cells.push(c);
+    }
+
+    function neighbors(i) {
+      const x = i % N, y = (i / N) | 0, out = [];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < N && ny >= 0 && ny < N) out.push(ny * N + nx);
+      }
+      return out;
+    }
+    function setFace(s) {
+      face.innerHTML = s === 'win' ? ICONS.faceWin : (s === 'lose' ? ICONS.faceLose : ICONS.faceOk);
+    }
+    function render() {
+      let fl = 0;
+      for (let i = 0; i < N * N; i++) {
+        const c = g[i], el = cells[i];
+        el.classList.remove('boom', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8');
+        if (c.revealed) {
+          el.classList.add('rev');
+          if (c.mine) el.innerHTML = ICONS.mine;
+          else if (c.adj) { el.textContent = String(c.adj); el.classList.add('n' + c.adj); }
+          else el.textContent = '';
+          if (c.boom) el.classList.add('boom');
+        } else {
+          el.classList.remove('rev');
+          if (c.flag) { el.innerHTML = ICONS.flag; fl++; }
+          else if (c.q) el.textContent = '?';
+          else el.textContent = '';
+        }
+      }
+      const left = MINES - fl;
+      ledL.textContent = left < 0 ? '-' + pad2(-left) : pad3(left);
+    }
+    function renderTimer() { ledR.textContent = pad3(seconds); }
+    function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+    function startTimer() {
+      seconds = 0; renderTimer();
+      timer = setInterval(function () {
+        if (seconds < 999) { seconds++; renderTimer(); }
+      }, 1000);
+    }
+    function newGame() {
+      stopTimer();
+      g = [];
+      over = false; placed = false;
+      seconds = 0;
+      for (let i = 0; i < N * N; i++) g.push({ mine: false, adj: 0, revealed: false, flag: false, q: false, boom: false });
+      setFace('ok');
+      renderTimer();
+      render();
+    }
+    function placeMines(excl) {
+      const idxs = [];
+      for (let i = 0; i < N * N; i++) if (i !== excl) idxs.push(i);
+      for (let i = idxs.length - 1; i > 0; i--) {
+        const j = (Math.random() * (i + 1)) | 0;
+        const t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t;
+      }
+      for (let i = 0; i < MINES; i++) g[idxs[i]].mine = true;
+      for (let i = 0; i < N * N; i++) {
+        let n = 0;
+        for (const m of neighbors(i)) if (g[m].mine) n++;
+        g[i].adj = n;
+      }
+    }
+    function revealBatch(startIdx) {
+      const stack = [startIdx];
+      while (stack.length) {
+        const i = stack.pop(), c = g[i];
+        if (c.revealed || c.flag) continue;
+        c.revealed = true;
+        if (c.mine) continue;
+        if (c.adj === 0) {
+          for (const n of neighbors(i)) {
+            const nc = g[n];
+            if (!nc.revealed && !nc.flag) stack.push(n);
+          }
+        }
+      }
+    }
+    function leftClick(i) {
+      if (over) return;
+      const c = g[i];
+      if (c.revealed || c.flag) return;
+      if (c.q) c.q = false;
+      if (!placed) { placeMines(i); placed = true; startTimer(); }
+      if (c.mine) {
+        c.revealed = true; c.boom = true;
+        over = true; stopTimer(); setFace('lose');
+        for (let k = 0; k < N * N; k++) if (g[k].mine) g[k].revealed = true;
+        render();
+        return;
+      }
+      revealBatch(i);
+      let safe = 0;
+      for (let k = 0; k < N * N; k++) if (g[k].revealed && !g[k].mine) safe++;
+      if (safe === N * N - MINES) {
+        over = true; stopTimer(); setFace('win');
+        for (let k = 0; k < N * N; k++) if (g[k].mine && !g[k].revealed) g[k].flag = true;
+      }
+      render();
+    }
+    function rightClick(i) {
+      if (over) return;
+      const c = g[i];
+      if (c.revealed) return;
+      if (!c.flag && !c.q) c.flag = true;
+      else if (c.flag) { c.flag = false; c.q = true; }
+      else c.q = false;
+      render();
+    }
+
+    setupMenubar($('.menubar', d));
+    $('[data-a=new]', d).addEventListener('click', newGame);
+    face.addEventListener('click', newGame);
+    win.cleanup = stopTimer;
+    newGame();
+    return d;
+  }
+}
+};
+
+/* ================= start menu ================= */
+const startmenu = $('#startmenu');
+const startBtn = $('#startBtn');
+function setStart(open) {
+  startOpen = open;
+  startmenu.classList.toggle('open', open);
+  startBtn.classList.toggle('active', open);
+}
+startBtn.addEventListener('mousedown', function (e) {
+  e.preventDefault();
+  setStart(!startOpen);
+});
+startmenu.addEventListener('click', function (e) {
+  const it = e.target.closest('.sm-item');
+  if (it) {
+    const app = it.getAttribute('data-app');
+    setStart(false);
+    if (app === 'notepad' || app === 'calculator' || app === 'minesweeper' || app === 'mycomputer') openApp(app);
+    return;
+  }
+  if (e.target.closest('.sm-loff') || e.target.closest('.sm-power')) setStart(false);
+});
+document.addEventListener('mousedown', function (e) {
+  if (startOpen && !startmenu.contains(e.target) && !startBtn.contains(e.target)) setStart(false);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && startOpen) { e.stopPropagation(); e.preventDefault(); setStart(false); }
+}, true);
+
+/* ================= desktop icons ================= */
+const dicons = document.querySelectorAll('.dicon');
+function selectIcon(ic) {
+  if (selIcon) selIcon.classList.remove('sel');
+  selIcon = ic;
+  ic.classList.add('sel');
+}
+function deselect() {
+  if (selIcon) { selIcon.classList.remove('sel'); selIcon = null; }
+}
+dicons.forEach(function (ic) {
+  ic.addEventListener('click', function () { selectIcon(ic); });
+  ic.addEventListener('dblclick', function () { openApp(ic.getAttribute('data-app')); });
+});
+document.addEventListener('mousedown', function (e) {
+  if (!e.target.closest('.dicon')) deselect();
+});
+
+/* ================= clock ================= */
+const clockEl = $('#clock');
+function tickClock() {
+  const d = new Date();
+  clockEl.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* ================= global keyboard ================= */
+document.addEventListener('keydown', function (e) {
+  if (dialogOpen) return;
+  const ae = document.activeElement;
+  const typing = ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.isContentEditable);
+  if (typing) return;
+  if (e.key === 'Enter' && selIcon) {
+    if (startOpen) setStart(false);
+    const key = selIcon.getAttribute('data-app');
+    deselect();
+    openApp(key);
+    return;
+  }
+  if (e.key === 'Escape' && selIcon && !startOpen) { deselect(); return; }
+  if (menuOpenCount > 0) return;
+  const win = activeWin;
+  if (win && !win.min && win.onKey) win.onKey(e);
+});
+</script>
+</body>
+</html>

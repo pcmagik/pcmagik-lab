@@ -1,0 +1,49 @@
+{
+  "run": "seria/badania/13-zadania-proba/biegi/medium/zad-medium-r1_qwen3.8-27b_bare_pi_emedium",
+  "index_sha256": "6d3f40baf2b61e438b8b8156bb77f3205a08079e7fb007e2dab066f6d121e26b",
+  "probe_sha256": "a0750b4485397888e6c2a6e9169542638052abae2d90b80c44a30c5cd5d12e62",
+  "runner_sha256": "8225d478266d5ea899ad73c707f6f9da28132008caa1776fa0c1c9bc94b9028b",
+  "errors": [],
+  "requests": [],
+  "observations": {
+    "notepadMenu": {
+      "dropBottom": 521,
+      "bodyBottom": 445,
+      "overflow": "hidden",
+      "scrollTop": 0,
+      "newReachableByMouse": false
+    },
+    "driveBars": [
+      {
+        "trackWidth": 210,
+        "fillWidth": 120.625,
+        "fillBackground": "linear-gradient(rgb(142, 193, 245), rgb(46, 124, 214))"
+      },
+      {
+        "trackWidth": 210,
+        "fillWidth": 52,
+        "fillBackground": "linear-gradient(rgb(142, 193, 245), rgb(46, 124, 214))"
+      }
+    ],
+    "keyboardBackspace": "12",
+    "keyboardEscape": "12",
+    "rightClickCycle": [
+      "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><path d=\"M6 14.5 V2.5\" stroke=\"#4a4a4a\" stroke-width=\"1.8\"></path><path d=\"M6 2.5 L14 5.5 L6 8.5 Z\" fill=\"#d81f1f\"></path></svg>",
+      "<span class=\"qmark\">?</span>",
+      "<span class=\"qmark\">?</span>"
+    ],
+    "revealedBeforeReset": 1,
+    "firstClickLoss": 0,
+    "reset": {
+      "revealed": 0,
+      "nonempty": 2,
+      "counters": [
+        "10",
+        "0"
+      ]
+    }
+  },
+  "exit_code": 0,
+  "browser": "153.0.8010.12",
+  "source_unchanged": true
+}

@@ -1,9 +1,598 @@
 {
   "schema_version": 2,
-  "generated": "2026-12-05",
+  "generated": "2026-12-06",
   "source": "seria/harness/publikuj.py",
   "note": "Counts come from the run files. Effects count CSS/JS constructs in the code, not visual quality.",
   "episodes": [
+    {
+      "published": "2026-12-06",
+      "slug": "27-lokalny-kontra-chmura-w-uzyciu",
+      "title": "Sonnet 5.5 vs Qwen3.8 27B: Both looked done. Then I clicked.",
+      "kind": "zmienna",
+      "task": "Windows XP desktop",
+      "task_file": null,
+      "prompt_file": "episodes/27-lokalny-kontra-chmura-w-uzyciu/prompt.txt",
+      "youtube": "https://www.youtube.com/shorts/2XCEg4n3wTE",
+      "opis": "Local Qwen3.8 27B and cloud Sonnet 5.5 built Windows XP desktops that looked finished at startup. On the same prompt, at least one of 3 runs per model had an interaction defect.\n\nWatch Notepad’s New command leave the note intact on Sonnet, the cut-off File menu on Qwen, and the center of the Minesweeper face fail to reset an active game on another Qwen run. With 3 runs per model, this comparison cannot tell which model has defects less often.",
+      "thesis": {
+        "metric": "run defect",
+        "claim": "Qwen3.8 27B: 2 of 3 runs with a confirmed defect. Sonnet 5.5: 1 of 3 runs with a confirmed defect.",
+        "kohorty": [
+          {
+            "klucz": "qwen",
+            "etykieta": "Qwen3.8 27B",
+            "kolor": "#ff4fd8",
+            "defects": {
+              "confirmed": 2,
+              "incomplete": 0,
+              "n": 3
+            }
+          },
+          {
+            "klucz": "sonnet",
+            "etykieta": "Sonnet 5.5",
+            "kolor": "#cbd5e1",
+            "defects": {
+              "confirmed": 1,
+              "incomplete": 1,
+              "n": 3
+            }
+          }
+        ]
+      },
+      "runs": [
+        {
+          "bieg": "qwen_r3",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 4032.37,
+          "tokeny": 107128,
+          "myslenie_pct": 58.52,
+          "tok_s": 26.57,
+          "linie": 1076,
+          "tokeny_myslenia": 62695,
+          "efekty": null,
+          "effort_zadany": "medium",
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": "medium",
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": null,
+          "source_run": "zad-medium-r3_qwen3.8-27b_bare_pi_emedium",
+          "powtorzenie": 3,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/index.html",
+          "zrzut": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/metrics.json",
+          "prompt": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": "medium",
+            "rules": null
+          },
+          "wynik": {
+            "miara": "run defect",
+            "defect_confirmed": true,
+            "defect_kind": "minesweeper_active_face_center_does_not_reset",
+            "plik": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/sonda.json"
+          },
+          "etykieta": "Qwen3.8 27B",
+          "kolor": "#ff4fd8",
+          "grupa": "qwen"
+        },
+        {
+          "bieg": "sonnet_r2",
+          "model": "claude-sonnet-5-5",
+          "wariant": "bare",
+          "harness": "claude",
+          "sekundy": 170.48,
+          "tokeny": 24308,
+          "myslenie_pct": null,
+          "tok_s": 142.58,
+          "linie": 612,
+          "tokeny_myslenia": null,
+          "efekty": null,
+          "effort_zadany": "medium",
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": "medium",
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": false,
+          "checks": null,
+          "source_run": "kom-cc-r2_claude-sonnet-5-5_bare_claude_emedium",
+          "powtorzenie": 2,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/index.html",
+          "zrzut": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/metrics.json",
+          "prompt": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "claude-sonnet-5-5",
+            "quantization": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "context_window": null,
+            "kv_cache": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "harness": "claude 2.1.310 (Claude Code) net:slirp4netns",
+            "effort": "medium",
+            "rules": null
+          },
+          "wynik": {
+            "miara": "run defect",
+            "defect_confirmed": true,
+            "defect_kind": "menu_actions_ignore_mouse",
+            "plik": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/sonda.json"
+          },
+          "etykieta": "Sonnet 5.5",
+          "kolor": "#cbd5e1",
+          "grupa": "sonnet"
+        }
+      ],
+      "measurements": [
+        {
+          "bieg": "qwen_r1",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 1864.33,
+          "tokeny": 66595,
+          "myslenie_pct": 54.55,
+          "tok_s": 35.72,
+          "linie": 963,
+          "tokeny_myslenia": 36327,
+          "efekty": null,
+          "effort_zadany": "medium",
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": "medium",
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": null,
+          "source_run": "zad-medium-r1_qwen3.8-27b_bare_pi_emedium",
+          "powtorzenie": 1,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r1/index.html",
+          "zrzut": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r1/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r1/metrics.json",
+          "prompt": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": "medium",
+            "rules": null
+          },
+          "wynik": {
+            "miara": "run defect",
+            "defect_confirmed": true,
+            "defect_kind": "notepad_menu_clipped",
+            "plik": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r1/sonda.json"
+          },
+          "etykieta": "Qwen3.8 27B",
+          "kolor": "#ff4fd8",
+          "grupa": "qwen"
+        },
+        {
+          "bieg": "qwen_r2",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 5275.12,
+          "tokeny": 124224,
+          "myslenie_pct": 61.13,
+          "tok_s": 23.55,
+          "linie": 1157,
+          "tokeny_myslenia": 75934,
+          "efekty": null,
+          "effort_zadany": "medium",
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": "medium",
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": null,
+          "source_run": "zad-medium-r2_qwen3.8-27b_bare_pi_emedium",
+          "powtorzenie": 2,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r2/index.html",
+          "zrzut": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r2/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r2/metrics.json",
+          "prompt": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": "medium",
+            "rules": null
+          },
+          "wynik": {
+            "miara": "run defect",
+            "defect_confirmed": false,
+            "defect_kind": null,
+            "plik": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r2/sonda.json"
+          },
+          "etykieta": "Qwen3.8 27B",
+          "kolor": "#ff4fd8",
+          "grupa": "qwen"
+        },
+        {
+          "bieg": "qwen_r3",
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "harness": "pi",
+          "sekundy": 4032.37,
+          "tokeny": 107128,
+          "myslenie_pct": 58.52,
+          "tok_s": 26.57,
+          "linie": 1076,
+          "tokeny_myslenia": 62695,
+          "efekty": null,
+          "effort_zadany": "medium",
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": "medium",
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": true,
+          "checks": null,
+          "source_run": "zad-medium-r3_qwen3.8-27b_bare_pi_emedium",
+          "powtorzenie": 3,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/index.html",
+          "zrzut": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/metrics.json",
+          "prompt": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "qwen/qwen3.8-27b",
+            "quantization": {
+              "value": "Q4_K_M",
+              "source": "metrics.json"
+            },
+            "context_window": 262144,
+            "kv_cache": {
+              "value": "K q4_0 / V q4_0",
+              "source": "metrics.json"
+            },
+            "max_tokens": 131072,
+            "engine": {
+              "value": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.41.0",
+              "source": "metrics.json"
+            },
+            "harness": "pi 0.85.1",
+            "effort": "medium",
+            "rules": null
+          },
+          "wynik": {
+            "miara": "run defect",
+            "defect_confirmed": true,
+            "defect_kind": "minesweeper_active_face_center_does_not_reset",
+            "plik": "episodes/27-lokalny-kontra-chmura-w-uzyciu/qwen_r3/sonda.json"
+          },
+          "etykieta": "Qwen3.8 27B",
+          "kolor": "#ff4fd8",
+          "grupa": "qwen"
+        },
+        {
+          "bieg": "sonnet_r1",
+          "model": "claude-sonnet-5-5",
+          "wariant": "bare",
+          "harness": "claude",
+          "sekundy": 190.22,
+          "tokeny": 24597,
+          "myslenie_pct": null,
+          "tok_s": 129.31,
+          "linie": 623,
+          "tokeny_myslenia": null,
+          "efekty": null,
+          "effort_zadany": "medium",
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": "medium",
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": false,
+          "checks": null,
+          "source_run": "kom-cc-r1_claude-sonnet-5-5_bare_claude_emedium",
+          "powtorzenie": 1,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r1/index.html",
+          "zrzut": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r1/screenshot-1920.png",
+          "zrzut_390": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r1/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r1/metrics.json",
+          "prompt": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r1/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "claude-sonnet-5-5",
+            "quantization": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "context_window": null,
+            "kv_cache": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "harness": "claude 2.1.310 (Claude Code) net:slirp4netns",
+            "effort": "medium",
+            "rules": null
+          },
+          "wynik": {
+            "miara": "run defect",
+            "defect_confirmed": null,
+            "defect_kind": null,
+            "plik": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r1/sonda.json"
+          },
+          "etykieta": "Sonnet 5.5",
+          "kolor": "#cbd5e1",
+          "grupa": "sonnet"
+        },
+        {
+          "bieg": "sonnet_r2",
+          "model": "claude-sonnet-5-5",
+          "wariant": "bare",
+          "harness": "claude",
+          "sekundy": 170.48,
+          "tokeny": 24308,
+          "myslenie_pct": null,
+          "tok_s": 142.58,
+          "linie": 612,
+          "tokeny_myslenia": null,
+          "efekty": null,
+          "effort_zadany": "medium",
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": "medium",
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": false,
+          "checks": null,
+          "source_run": "kom-cc-r2_claude-sonnet-5-5_bare_claude_emedium",
+          "powtorzenie": 2,
+          "reprezentant": true,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/index.html",
+          "zrzut": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/screenshot-1920.png",
+          "zrzut_390": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/metrics.json",
+          "prompt": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "claude-sonnet-5-5",
+            "quantization": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "context_window": null,
+            "kv_cache": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "harness": "claude 2.1.310 (Claude Code) net:slirp4netns",
+            "effort": "medium",
+            "rules": null
+          },
+          "wynik": {
+            "miara": "run defect",
+            "defect_confirmed": true,
+            "defect_kind": "menu_actions_ignore_mouse",
+            "plik": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r2/sonda.json"
+          },
+          "etykieta": "Sonnet 5.5",
+          "kolor": "#cbd5e1",
+          "grupa": "sonnet"
+        },
+        {
+          "bieg": "sonnet_r3",
+          "model": "claude-sonnet-5-5",
+          "wariant": "bare",
+          "harness": "claude",
+          "sekundy": 159.88,
+          "tokeny": 24816,
+          "myslenie_pct": null,
+          "tok_s": 155.22,
+          "linie": 663,
+          "tokeny_myslenia": null,
+          "efekty": null,
+          "effort_zadany": "medium",
+          "effort_otrzymany": null,
+          "effort": {
+            "zadany": "medium",
+            "otrzymany": null,
+            "zrodlo": null,
+            "zgodny": null
+          },
+          "model_przeladowany": false,
+          "checks": null,
+          "source_run": "kom-cc-r3_claude-sonnet-5-5_bare_claude_emedium",
+          "powtorzenie": 3,
+          "reprezentant": false,
+          "wady": [],
+          "zrzut_pusty": false,
+          "bez_strony": false,
+          "strona": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r3/index.html",
+          "zrzut": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r3/screenshot-1920.png",
+          "zrzut_390": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r3/screenshot-390.png",
+          "zrzut_390_kadr": null,
+          "metrics": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r3/metrics.json",
+          "prompt": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r3/prompt.txt",
+          "efekty_plik": null,
+          "odtworzenie": {
+            "model": "claude-sonnet-5-5",
+            "quantization": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "context_window": null,
+            "kv_cache": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "max_tokens": null,
+            "engine": {
+              "value": null,
+              "source": "not recorded"
+            },
+            "harness": "claude 2.1.310 (Claude Code) net:slirp4netns",
+            "effort": "medium",
+            "rules": null
+          },
+          "wynik": {
+            "miara": "run defect",
+            "defect_confirmed": false,
+            "defect_kind": null,
+            "plik": "episodes/27-lokalny-kontra-chmura-w-uzyciu/sonnet_r3/sonda.json"
+          },
+          "etykieta": "Sonnet 5.5",
+          "kolor": "#cbd5e1",
+          "grupa": "sonnet"
+        }
+      ],
+      "cohorts": [
+        {
+          "model": "qwen/qwen3.8-27b",
+          "wariant": "bare",
+          "n": 3,
+          "kod": "qwen",
+          "etykieta": "Qwen3.8 27B",
+          "kolor": "#ff4fd8",
+          "n_w_badaniu": 3,
+          "wybor": null,
+          "reprezentant": "qwen_r3",
+          "reprezentant_powod": null
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "wariant": "bare",
+          "n": 3,
+          "kod": "sonnet",
+          "etykieta": "Sonnet 5.5",
+          "kolor": "#cbd5e1",
+          "n_w_badaniu": 3,
+          "wybor": null,
+          "reprezentant": "sonnet_r2",
+          "reprezentant_powod": null
+        }
+      ],
+      "date": "2026-10-27",
+      "social_card": "episodes/27-lokalny-kontra-chmura-w-uzyciu/card.jpg"
+    },
     {
       "published": "2026-11-26",
       "slug": "25-context-mode-qwen38",

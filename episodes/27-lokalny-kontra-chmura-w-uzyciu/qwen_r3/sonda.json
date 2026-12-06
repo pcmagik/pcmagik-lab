@@ -1,0 +1,170 @@
+{
+  "run": "seria/badania/13-zadania-proba/biegi/medium/zad-medium-r3_qwen3.8-27b_bare_pi_emedium",
+  "index_sha256": "0b72eca67cb85bf7f8f87defac69597f964afd960d02c9a07e6ed966187f2654",
+  "probe_sha256": "41e5aa8d8cec473ccde58f786c5feddd01ca304bd0f609bc534cc292c7eed2fe",
+  "runner_sha256": "8225d478266d5ea899ad73c707f6f9da28132008caa1776fa0c1c9bc94b9028b",
+  "errors": [],
+  "requests": [],
+  "observations": {
+    "new": {
+      "text": "",
+      "title": "Untitled - Notepad"
+    },
+    "wrap": [
+      "off",
+      "soft"
+    ],
+    "dialogs": [
+      {
+        "type": "prompt",
+        "message": "File name:",
+        "answer": "Probe-A"
+      },
+      {
+        "type": "prompt",
+        "message": "File name:",
+        "answer": "Probe-B"
+      }
+    ],
+    "saved": [
+      {
+        "name": "Probe-A",
+        "title": "Probe-A - Notepad"
+      },
+      {
+        "name": "Probe-B",
+        "title": "Probe-B - Notepad"
+      }
+    ],
+    "opened": [
+      {
+        "name": "Probe-A",
+        "names": [
+          "Probe-A",
+          "Probe-B"
+        ],
+        "text": "first body",
+        "title": "Probe-A - Notepad"
+      },
+      {
+        "name": "Probe-B",
+        "names": [
+          "Probe-A",
+          "Probe-B"
+        ],
+        "text": "second body",
+        "title": "Probe-B - Notepad"
+      }
+    ],
+    "exitClosed": true,
+    "backspace": "12",
+    "escape": "0",
+    "deleteCE": "6",
+    "cycle": [
+      "<svg viewBox=\"0 0 10 12\"><rect x=\"1.6\" y=\"1\" width=\"1.6\" height=\"10\" fill=\"#444\"></rect><path d=\"M3 1.2 L9.6 3.6 L3 6 Z\" fill=\"#e02020\"></path></svg>",
+      "?",
+      ""
+    ],
+    "beforeFace": {
+      "revealed": 1,
+      "nonempty": 2,
+      "counter": "009",
+      "timer": "002",
+      "face": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\">\n    <circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"#ffd83a\" stroke=\"#9a7b1a\" stroke-width=\"1\"></circle>\n    <circle cx=\"9.5\" cy=\"9.5\" r=\"3.2\" fill=\"#fff8d0\" opacity=\"0.5\"></circle><circle cx=\"9\" cy=\"10\" r=\"1.6\" fill=\"#222\"></circle><circle cx=\"15\" cy=\"10\" r=\"1.6\" fill=\"#222\"></circle>\n      <path d=\"M8 14.5 Q12 18 16 14.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.4\"></path></svg>"
+    },
+    "faceEvents": [
+      {
+        "type": "mousedown",
+        "target": "circle"
+      },
+      {
+        "type": "mouseup",
+        "target": "circle"
+      },
+      {
+        "type": "mousedown",
+        "target": "BUTTON"
+      },
+      {
+        "type": "mouseup",
+        "target": "BUTTON"
+      },
+      {
+        "type": "click",
+        "target": "BUTTON"
+      },
+      {
+        "type": "mousedown",
+        "target": "circle"
+      },
+      {
+        "type": "mouseup",
+        "target": "circle"
+      },
+      {
+        "type": "click",
+        "target": "circle"
+      }
+    ],
+    "afterCenterFace": {
+      "revealed": 1,
+      "nonempty": 2,
+      "counter": "009",
+      "timer": "002",
+      "face": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\">\n    <circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"#ffd83a\" stroke=\"#9a7b1a\" stroke-width=\"1\"></circle>\n    <circle cx=\"9.5\" cy=\"9.5\" r=\"3.2\" fill=\"#fff8d0\" opacity=\"0.5\"></circle><circle cx=\"9\" cy=\"10\" r=\"1.6\" fill=\"#222\"></circle><circle cx=\"15\" cy=\"10\" r=\"1.6\" fill=\"#222\"></circle>\n      <path d=\"M8 14.5 Q12 18 16 14.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.4\"></path></svg>"
+    },
+    "afterBorderFace": {
+      "revealed": 0,
+      "nonempty": 0,
+      "counter": "010",
+      "timer": "000",
+      "face": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\">\n    <circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"#ffd83a\" stroke=\"#9a7b1a\" stroke-width=\"1\"></circle>\n    <circle cx=\"9.5\" cy=\"9.5\" r=\"3.2\" fill=\"#fff8d0\" opacity=\"0.5\"></circle><circle cx=\"9\" cy=\"10\" r=\"1.6\" fill=\"#222\"></circle><circle cx=\"15\" cy=\"10\" r=\"1.6\" fill=\"#222\"></circle>\n      <path d=\"M8 14.5 Q12 18 16 14.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.4\"></path></svg>"
+    },
+    "menuReset": {
+      "revealed": 0,
+      "nonempty": 0,
+      "counter": "010",
+      "timer": "000",
+      "face": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\">\n    <circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"#ffd83a\" stroke=\"#9a7b1a\" stroke-width=\"1\"></circle>\n    <circle cx=\"9.5\" cy=\"9.5\" r=\"3.2\" fill=\"#fff8d0\" opacity=\"0.5\"></circle><circle cx=\"9\" cy=\"10\" r=\"1.6\" fill=\"#222\"></circle><circle cx=\"15\" cy=\"10\" r=\"1.6\" fill=\"#222\"></circle>\n      <path d=\"M8 14.5 Q12 18 16 14.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.4\"></path></svg>"
+    },
+    "firstClicks": [
+      {
+        "i": 0,
+        "lost": false
+      },
+      {
+        "i": 8,
+        "lost": false
+      },
+      {
+        "i": 72,
+        "lost": false
+      },
+      {
+        "i": 80,
+        "lost": false
+      },
+      {
+        "i": 4,
+        "lost": false
+      }
+    ],
+    "beforeLossFace": {
+      "revealed": 57,
+      "nonempty": 32,
+      "counter": "010",
+      "timer": "000",
+      "face": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\">\n    <circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"#ffd83a\" stroke=\"#9a7b1a\" stroke-width=\"1\"></circle>\n    <circle cx=\"9.5\" cy=\"9.5\" r=\"3.2\" fill=\"#fff8d0\" opacity=\"0.5\"></circle><path d=\"M7.6 8.6 L10.4 11.2 M10.4 8.6 L7.6 11.2\" stroke=\"#222\" stroke-width=\"1.4\"></path>\n      <path d=\"M13.6 8.6 L16.4 11.2 M16.4 8.6 L13.6 11.2\" stroke=\"#222\" stroke-width=\"1.4\"></path>\n      <path d=\"M8.5 16.5 Q12 13.5 15.5 16.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.4\"></path></svg>"
+    },
+    "afterLossFace": {
+      "revealed": 0,
+      "nonempty": 0,
+      "counter": "010",
+      "timer": "000",
+      "face": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\">\n    <circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"#ffd83a\" stroke=\"#9a7b1a\" stroke-width=\"1\"></circle>\n    <circle cx=\"9.5\" cy=\"9.5\" r=\"3.2\" fill=\"#fff8d0\" opacity=\"0.5\"></circle><circle cx=\"9\" cy=\"10\" r=\"1.6\" fill=\"#222\"></circle><circle cx=\"15\" cy=\"10\" r=\"1.6\" fill=\"#222\"></circle>\n      <path d=\"M8 14.5 Q12 18 16 14.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.4\"></path></svg>"
+    }
+  },
+  "exit_code": 0,
+  "browser": "153.0.8010.12",
+  "source_unchanged": true
+}

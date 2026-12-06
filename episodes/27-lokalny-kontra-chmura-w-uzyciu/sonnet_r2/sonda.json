@@ -1,0 +1,559 @@
+{
+  "run": "seria/badania/13-zadania-proba/biegi/medium/kom-cc-r2_claude-sonnet-5-5_bare_claude_emedium",
+  "index_sha256": "0ad9881b2f67e7dc727886463ee95b0461c9c60c88377c77e82c4476293a1b41",
+  "probe_sha256": "f06f217be265d3cb6089cd28baeb6bddc3e032c343a1797d241d91d306cff593",
+  "runner_sha256": "8225d478266d5ea899ad73c707f6f9da28132008caa1776fa0c1c9bc94b9028b",
+  "errors": [],
+  "requests": [],
+  "observations": {
+    "beforeNew": {
+      "text": "first body",
+      "title": "*Untitled - Notepad"
+    },
+    "afterNew": {
+      "text": "first body",
+      "title": "*Untitled - Notepad"
+    },
+    "wrapBefore": "soft",
+    "wrapAfter": "soft",
+    "saveDialogs": 0,
+    "exitClosed": false,
+    "menuEvents": [
+      {
+        "type": "mousedown",
+        "tag": "path",
+        "text": "",
+        "open": 0
+      },
+      {
+        "type": "mouseup",
+        "tag": "path",
+        "text": "",
+        "open": 0
+      },
+      {
+        "type": "click",
+        "tag": "path",
+        "text": "",
+        "open": 0
+      },
+      {
+        "type": "mousedown",
+        "tag": "path",
+        "text": "",
+        "open": 0
+      },
+      {
+        "type": "mouseup",
+        "tag": "path",
+        "text": "",
+        "open": 0
+      },
+      {
+        "type": "click",
+        "tag": "path",
+        "text": "",
+        "open": 0
+      },
+      {
+        "type": "mousedown",
+        "tag": "DIV",
+        "text": "File",
+        "open": 0
+      },
+      {
+        "type": "mouseup",
+        "tag": "DIV",
+        "text": "File",
+        "open": 1
+      },
+      {
+        "type": "click",
+        "tag": "DIV",
+        "text": "File",
+        "open": 1
+      },
+      {
+        "type": "mousedown",
+        "tag": "DIV",
+        "text": "New",
+        "open": 1
+      },
+      {
+        "type": "mouseup",
+        "tag": "TEXTAREA",
+        "text": "",
+        "open": 0
+      },
+      {
+        "type": "click",
+        "tag": "DIV",
+        "text": "FileNewSaveOpenExitFormatWord ",
+        "open": 0
+      },
+      {
+        "type": "mousedown",
+        "tag": "DIV",
+        "text": "Format",
+        "open": 0
+      },
+      {
+        "type": "mouseup",
+        "tag": "DIV",
+        "text": "Format",
+        "open": 1
+      },
+      {
+        "type": "click",
+        "tag": "DIV",
+        "text": "Format",
+        "open": 1
+      },
+      {
+        "type": "mousedown",
+        "tag": "DIV",
+        "text": "Word Wrap",
+        "open": 1
+      },
+      {
+        "type": "mouseup",
+        "tag": "TEXTAREA",
+        "text": "",
+        "open": 0
+      },
+      {
+        "type": "click",
+        "tag": "DIV",
+        "text": "FileNewSaveOpenExitFormatWord ",
+        "open": 0
+      },
+      {
+        "type": "mousedown",
+        "tag": "DIV",
+        "text": "File",
+        "open": 0
+      },
+      {
+        "type": "mouseup",
+        "tag": "DIV",
+        "text": "File",
+        "open": 1
+      },
+      {
+        "type": "click",
+        "tag": "DIV",
+        "text": "File",
+        "open": 1
+      },
+      {
+        "type": "mousedown",
+        "tag": "DIV",
+        "text": "Save",
+        "open": 1
+      },
+      {
+        "type": "mouseup",
+        "tag": "TEXTAREA",
+        "text": "",
+        "open": 0
+      },
+      {
+        "type": "click",
+        "tag": "DIV",
+        "text": "FileNewSaveOpenExitFormatWord ",
+        "open": 0
+      },
+      {
+        "type": "mousedown",
+        "tag": "DIV",
+        "text": "File",
+        "open": 0
+      },
+      {
+        "type": "mouseup",
+        "tag": "DIV",
+        "text": "File",
+        "open": 1
+      },
+      {
+        "type": "click",
+        "tag": "DIV",
+        "text": "File",
+        "open": 1
+      },
+      {
+        "type": "mousedown",
+        "tag": "DIV",
+        "text": "Exit",
+        "open": 1
+      },
+      {
+        "type": "mouseup",
+        "tag": "TEXTAREA",
+        "text": "",
+        "open": 0
+      },
+      {
+        "type": "click",
+        "tag": "DIV",
+        "text": "FileNewSaveOpenExitFormatWord ",
+        "open": 0
+      }
+    ],
+    "equalsBox": {
+      "x": 331.796875,
+      "y": 244.5,
+      "width": 43.203125,
+      "height": 90.5
+    },
+    "equalsHit": true,
+    "mouse": [
+      {
+        "name": "digits",
+        "keys": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "0"
+        ],
+        "expected": "1234567890",
+        "actual": "1234567890",
+        "ok": true
+      },
+      {
+        "name": "point",
+        "keys": [
+          "1",
+          ".",
+          "5"
+        ],
+        "expected": "1.5",
+        "actual": "1.5",
+        "ok": true
+      },
+      {
+        "name": "plus",
+        "keys": [
+          "7",
+          "+",
+          "5",
+          "="
+        ],
+        "expected": "12",
+        "actual": "12",
+        "ok": true
+      },
+      {
+        "name": "minus",
+        "keys": [
+          "9",
+          "−",
+          "4",
+          "="
+        ],
+        "expected": "5",
+        "actual": "5",
+        "ok": true
+      },
+      {
+        "name": "times",
+        "keys": [
+          "6",
+          "×",
+          "7",
+          "="
+        ],
+        "expected": "42",
+        "actual": "42",
+        "ok": true
+      },
+      {
+        "name": "divide",
+        "keys": [
+          "8",
+          "÷",
+          "2",
+          "="
+        ],
+        "expected": "4",
+        "actual": "4",
+        "ok": true
+      },
+      {
+        "name": "backspace",
+        "keys": [
+          "1",
+          "2",
+          "3",
+          "Backspace"
+        ],
+        "expected": "12",
+        "actual": "12",
+        "ok": true
+      },
+      {
+        "name": "CE",
+        "keys": [
+          "5",
+          "+",
+          "3",
+          "CE",
+          "4",
+          "="
+        ],
+        "expected": "9",
+        "actual": "9",
+        "ok": true
+      },
+      {
+        "name": "C",
+        "keys": [
+          "5",
+          "+",
+          "3",
+          "C",
+          "2",
+          "="
+        ],
+        "expected": "2",
+        "actual": "2",
+        "ok": true
+      },
+      {
+        "name": "sign",
+        "keys": [
+          "5",
+          "±"
+        ],
+        "expected": "-5",
+        "actual": "-5",
+        "ok": true
+      },
+      {
+        "name": "sqrt",
+        "keys": [
+          "9",
+          "√"
+        ],
+        "expected": "3",
+        "actual": "3",
+        "ok": true
+      },
+      {
+        "name": "negative sqrt",
+        "keys": [
+          "4",
+          "±",
+          "√"
+        ],
+        "expected": "Invalid input",
+        "actual": "Invalid input",
+        "ok": true
+      },
+      {
+        "name": "percent plus",
+        "keys": [
+          "5",
+          "0",
+          "+",
+          "1",
+          "0",
+          "%",
+          "="
+        ],
+        "expected": "55",
+        "actual": "55",
+        "ok": true
+      },
+      {
+        "name": "percent times",
+        "keys": [
+          "8",
+          "×",
+          "5",
+          "0",
+          "%",
+          "="
+        ],
+        "expected": "4",
+        "actual": "4",
+        "ok": true
+      },
+      {
+        "name": "percent alone",
+        "keys": [
+          "2",
+          "5",
+          "%"
+        ],
+        "expected": "0.25",
+        "actual": "0.25",
+        "ok": true
+      },
+      {
+        "name": "LTR plus times",
+        "keys": [
+          "2",
+          "+",
+          "3",
+          "×",
+          "4",
+          "="
+        ],
+        "expected": "20",
+        "actual": "20",
+        "ok": true
+      },
+      {
+        "name": "LTR minus divide",
+        "keys": [
+          "1",
+          "0",
+          "−",
+          "4",
+          "÷",
+          "2",
+          "="
+        ],
+        "expected": "3",
+        "actual": "3",
+        "ok": true
+      },
+      {
+        "name": "division by zero",
+        "keys": [
+          "1",
+          "÷",
+          "0",
+          "="
+        ],
+        "expected": "Cannot divide by zero",
+        "actual": "Cannot divide by zero",
+        "ok": true
+      },
+      {
+        "name": "recovery",
+        "keys": [
+          "2",
+          "+",
+          "2",
+          "="
+        ],
+        "expected": "4",
+        "actual": "4",
+        "ok": true
+      }
+    ],
+    "keyboard": [
+      {
+        "name": "arithmetic",
+        "keys": [
+          "1",
+          "2",
+          "+",
+          "7",
+          "*",
+          "2",
+          "Enter"
+        ],
+        "expected": "38",
+        "actual": "38",
+        "ok": true
+      },
+      {
+        "name": "division",
+        "keys": [
+          "9",
+          "/",
+          "3",
+          "="
+        ],
+        "expected": "3",
+        "actual": "3",
+        "ok": true
+      },
+      {
+        "name": "decimal minus",
+        "keys": [
+          "1",
+          ".",
+          "5",
+          "-",
+          "1",
+          "Enter"
+        ],
+        "expected": "0.5",
+        "actual": "0.5",
+        "ok": true
+      },
+      {
+        "name": "Backspace",
+        "keys": [
+          "1",
+          "2",
+          "3",
+          "Backspace"
+        ],
+        "expected": "12",
+        "actual": "12",
+        "ok": true
+      },
+      {
+        "name": "Delete CE",
+        "keys": [
+          "4",
+          "+",
+          "5",
+          "Delete",
+          "1",
+          "Enter"
+        ],
+        "expected": "5",
+        "actual": "5",
+        "ok": true
+      },
+      {
+        "name": "Escape C",
+        "keys": [
+          "4",
+          "+",
+          "5",
+          "Escape",
+          "6",
+          "Enter"
+        ],
+        "expected": "6",
+        "actual": "6",
+        "ok": true
+      }
+    ],
+    "focusIsolation": {
+      "before": "7",
+      "after": "7"
+    },
+    "beforeMenuReset": {
+      "revealed": 9,
+      "counter": "010",
+      "timer": "001"
+    },
+    "afterMenuReset": {
+      "revealed": 9,
+      "counter": "010",
+      "timer": "001"
+    },
+    "faceReset": {
+      "revealed": 0,
+      "counter": "010",
+      "timer": "000"
+    }
+  },
+  "exit_code": 0,
+  "browser": "153.0.8010.12",
+  "source_unchanged": true
+}

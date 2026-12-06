@@ -1,0 +1,95 @@
+{
+  "run": "seria/badania/13-zadania-proba/biegi/medium/zad-medium-r2_qwen3.8-27b_bare_pi_emedium",
+  "index_sha256": "89852a5a94b2045ca50f984f829d3568007c18bb1e81c6089989d3feecb29d4f",
+  "probe_sha256": "afab7d2122adcb9c0e72d379cc4b244730dc78b63dcf152d57c158661d550b20",
+  "runner_sha256": "8225d478266d5ea899ad73c707f6f9da28132008caa1776fa0c1c9bc94b9028b",
+  "errors": [],
+  "requests": [],
+  "observations": {
+    "formatOpenAfterHover": true,
+    "formatOpenAfterClick": false,
+    "wrapBefore": "soft",
+    "wrapOff": "off",
+    "wrapOn": "soft",
+    "newText": "",
+    "newTitle": "Untitled - Notepad",
+    "saved": [
+      {
+        "name": "Probe-A",
+        "text": "first body",
+        "title": "Probe-A - Notepad",
+        "storage": "first body"
+      },
+      {
+        "name": "Probe-B",
+        "text": "second body",
+        "title": "Probe-B - Notepad",
+        "storage": "second body"
+      }
+    ],
+    "opened": [
+      {
+        "chosen": "Probe-A",
+        "names": [
+          "Probe-A",
+          "Probe-B"
+        ],
+        "visible": true,
+        "text": "first body",
+        "title": "Probe-A - Notepad"
+      },
+      {
+        "chosen": "Probe-B",
+        "names": [
+          "Probe-A",
+          "Probe-B"
+        ],
+        "visible": true,
+        "text": "second body",
+        "title": "Probe-B - Notepad"
+      }
+    ],
+    "exitClosed": true,
+    "drag": {
+      "window": {
+        "x": 820,
+        "y": 350,
+        "width": 460,
+        "height": 340
+      },
+      "taskbar": {
+        "x": 0,
+        "y": 690,
+        "width": 1280,
+        "height": 30
+      }
+    },
+    "backspace": "12",
+    "escape": "0",
+    "deleteCE": "6",
+    "cellCount": 81,
+    "cycle": [
+      "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><path d=\"M6 1.5V14.5\" stroke=\"#444\" stroke-width=\"1.6\"></path><path d=\"M6 1.5h7.5L10.7 4.7 13.5 8H6z\" fill=\"#d02020\"></path><path d=\"M3 14.5h10\" stroke=\"#444\" stroke-width=\"1.6\"></path></svg>",
+      "?",
+      ""
+    ],
+    "firstClickLoss": 0,
+    "revealed": 39,
+    "timerAfterWait": "002",
+    "faceReset": {
+      "revealed": 0,
+      "nonempty": 0,
+      "counter": "010",
+      "timer": "000"
+    },
+    "menuReset": {
+      "revealed": 0,
+      "nonempty": 0,
+      "counter": "010",
+      "timer": "000"
+    }
+  },
+  "exit_code": 0,
+  "browser": "153.0.8010.12",
+  "source_unchanged": true
+}

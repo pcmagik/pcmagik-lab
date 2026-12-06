@@ -19,12 +19,16 @@ async page => {
   const list = page.locator('#ranking-list');
   const detail = page.locator('#ranking-detail');
   const rows = page.locator('#ranking-rows tr');
+  const ourResults = list.getByRole('region', { name: 'Our results' });
   const total = feed.official.length + feed.local.length;
   const preliminary = feed.local.filter(model => model.preliminary);
 
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await page.locator('.ranking-controls').waitFor();
   assert(await rows.count() === total, 'Missing configurations');
+  assert(await ourResults.locator('[data-local-card]').count() === feed.local.length, 'Missing featured setups');
+  assert(await list.getByText('Only our setups have per-task details. Commercial setups show the two published scores.').isVisible(),
+    'Missing details availability note');
   const placements = await rows.evaluateAll(items => items.map(row => [
     Number(row.cells[0].dataset.value), Number(row.cells[3].dataset.value)
   ]));
@@ -76,10 +80,8 @@ async page => {
     const frequency = attempts === 1 ? 'once' : `${attempts} times`;
     const examples = attempts === 1 ? 'Run 1' : 'Run 1, Run 2 …';
     const cadence = model.runs.length < feed.tasks.length * attempts ? 'is scheduled to run' : 'was run';
-    const legend = `Each task ${cadence} ${frequency} from scratch; every pill is one run (${examples}). ` +
-      'Passed = all hidden tests passed; Failed · a/b = a of b hidden tests passed; ' +
-      'Window = context window exceeded; Timeout = the checker timed out.';
-    assert(await detail.getByText(legend, { exact: true }).isVisible(), 'Missing numbered run legend');
+    assert(await detail.getByText(`Each task ${cadence} ${frequency} from scratch (${examples}).`, { exact: true }).isVisible(),
+      'Missing run cadence');
     const missing = await detail.locator('.ranking-run-table td[data-value=""]').allTextContents();
     const missingCount = model.runs.reduce((count, run) => count + [
       'agent_seconds', 'steps', 'output_tokens', 'peak_context', 'f2p_passed', 'f2p_total',
@@ -98,7 +100,7 @@ async page => {
   assert(await detail.getByText('The authors do not publish per-task results for this configuration.').isVisible(),
     'Official score caveat missing');
   assert(await detail.locator('[data-task], [data-run], [data-chart]').count() === 0, 'Official detail contains per-task data');
-  assert(await detail.locator('.ranking-stat').count() === 3, 'Official score summary has extra measurements');
+  assert(await detail.locator('.ranking-stat').count() === 2, 'Official detail must show the two published scores');
 
   const localModels = ['mini', 'pi'].map(id => {
     const model = feed.local.find(item => item.id === id);
@@ -138,7 +140,6 @@ async page => {
     const card = panel.locator(`[data-attempt-card="${run.k}"]`);
     const pill = task.locator(`button[data-attempt="${run.k}"]`);
     const runLabel = `Run ${run.k}`;
-    assert(await pill.locator('span').innerText() === runLabel, context + ': wrong pill label');
     assert((await pill.getAttribute('aria-label')).startsWith(runLabel + ', '), context + ': wrong accessible run label');
     assert(!await panel.isVisible(), context + ': attempt panel starts open');
     await pill.click();
@@ -219,13 +220,43 @@ async page => {
       assert(visibleHeadings.slice(0, 4).join(', ') === 'Task, Run, Passed, Agent time',
         view + ': only these run columns fit at 360 px: ' + visibleHeadings.join(', '));
     }
-    if (view !== 'ranking' && width === 1536) {
-      const gap = await detail.locator('.ranking-task-line').first().evaluate(line =>
-        line.querySelector('.ranking-pill').getBoundingClientRect().left -
-        line.querySelector('.ranking-task-toggle strong').getBoundingClientRect().right);
-      assert(gap >= 0 && gap <= 72, view + ': gap between task name and pills is ' + gap + ' px');
-    }
     widths.push({ view, ...layout });
+  }
+
+  async function checkTaskGrid(model, context) {
+    const legend = await detail.getByRole('list', { name: 'Run status legend' }).locator('li').allTextContents();
+    assert(legend.join('|') === 'Passed all hidden tests passed|Failed a/b a of b hidden tests passed|' +
+      'Window context window exceeded|Timeout checker timed out', context + ': incorrect status legend');
+    const grid = await detail.locator('.ranking-tasks').evaluate(tasks => {
+      const head = tasks.querySelector('.ranking-task-head');
+      const rect = element => element.getBoundingClientRect();
+      const columns = [...head.children].map(cell => ({ label: cell.textContent, left: rect(cell).left, right: rect(cell).right }));
+      const lines = [...tasks.querySelectorAll('.ranking-task-line')].map(line => ({
+        task: line.parentElement.dataset.task,
+        cells: [...line.children].map(cell => ({
+          left: rect(cell).left, right: rect(cell).right, run: Number(cell.dataset.attempt),
+          width: rect(cell).width, height: rect(cell).height
+        }))
+      }));
+      return { columns, lines };
+    });
+    const headers = ['Task', ...Array.from({ length: model.attempts_per_task }, (_, i) => `Run ${i + 1}`)];
+    assert(grid.columns.map(col => col.label).join('|') === headers.join('|'), context + ': incorrect run headers');
+    assert(grid.lines.length === feed.tasks.length, context + ': missing task rows');
+    const runWidth = grid.columns[1].right - grid.columns[1].left;
+    for (const { task, cells } of grid.lines) {
+      assert(cells.length === headers.length, context + ': wrong cell count for ' + task);
+      for (const [index, cell] of cells.entries()) {
+        const col = grid.columns[index];
+        assert(Math.abs(cell.left - col.left) <= 1 && cell.right <= col.right + 1,
+          context + ': misaligned ' + col.label + ' on ' + task);
+        if (index === 0) continue;
+        assert(Math.abs(col.right - col.left - runWidth) <= 1, context + ': run columns have unequal widths');
+        const run = model.runs.find(item => item.task === task && item.k === index);
+        assert(run ? cell.run === index && cell.width >= 44 && cell.height >= 44 : !cell.run,
+          context + ': wrong run slot or small touch target on ' + task);
+      }
+    }
   }
 
   for (const width of [1536, 360]) {
@@ -233,8 +264,38 @@ async page => {
     await page.goto(base);
     await list.waitFor();
     await checkWidth(width, 'ranking');
+    const tableTop = (await list.locator('.ranking-table-frame').boundingBox()).y;
+    const strip = await ourResults.boundingBox();
+    assert(strip.y + strip.height <= tableTop, 'Our results must precede the table at ' + width);
+    const neutral = await rows.locator('xpath=self::tr[@data-lab!="local"]').first().evaluate(row =>
+      getComputedStyle(row).backgroundColor);
     for (const model of localModels) {
       const context = model.id + ' at ' + width + ' px';
+      const card = ourResults.locator(`[data-local-card="${model.id}"]`);
+      const cardLink = card.getByRole('link', { name: /^Details for / });
+      const passed = new Set(model.runs.filter(run => run.reward).map(run => run.task)).size;
+      const row = rows.locator(`xpath=self::tr[@data-ranking-id="${model.id}"]`);
+      assert(await card.getByText(`${passed} of ${feed.tasks.length}`, { exact: true }).isVisible(), context + ': incorrect card score');
+      assert(await card.getByText('Place ' + await row.locator('td').first().innerText(), { exact: true }).isVisible(),
+        context + ': card place differs from table');
+      assert(await card.locator('.ranking-badge').count() === Number(model.preliminary), context + ': incorrect card badge');
+      assert(await row.evaluate((local, neutralColor) => {
+        const mark = getComputedStyle(local.querySelector('.ranking-local-mark'));
+        const name = getComputedStyle(local.querySelector('.ranking-model-link strong'));
+        return getComputedStyle(local).backgroundColor !== neutralColor &&
+          mark.color === name.color && parseFloat(mark.fontSize) >= 14 && Number(name.fontWeight) >= 700 &&
+          (parseFloat(getComputedStyle(local).borderLeftWidth) >= 4 || getComputedStyle(local.cells[0]).boxShadow !== 'none');
+      }, neutral), context + ': missing local row accent');
+      assert((await cardLink.boundingBox()).height >= 44, context + ': Details touch target too small');
+      await cardLink.click();
+      await heading.waitFor();
+      assert(page.url() === base + '#model=' + model.id &&
+        await detail.locator('.ranking-meta').getByText(model.agent, { exact: true }).isVisible(),
+        context + ': card opened the wrong detail');
+      await back.click();
+      await list.waitFor();
+      assert(await cardLink.evaluate(element => element === document.activeElement), context + ': card did not regain focus');
+
       const link = rows.locator(`a[href="#model=${model.id}"]`);
       await link.press('Enter');
       await heading.waitFor();
@@ -242,6 +303,7 @@ async page => {
         context + ': Enter opened the wrong detail');
       assert(await detail.locator('.ranking-task').first().getAttribute('data-task') === easiest.task,
         context + ': task order differs from reference difficulty');
+      await checkTaskGrid(model, context);
 
       const summary = detail.locator('.ranking-stats-detail');
       const rowGaps = await summary.evaluate(list => {

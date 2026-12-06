@@ -14,6 +14,7 @@
     template => [template.dataset.modelDetail, template]));
   let activeModel;
   let openedFromRanking;
+  let clickedCard;
 
   function reorder(rows, column, descending) {
     const direction = descending ? -1 : 1;
@@ -56,11 +57,13 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (focusHeading) content.querySelector('h1').focus({ preventScroll: true });
     } else if (activeModel) {
-      const trigger = openedFromRanking && entries.find(row => row.dataset.rankingId === activeModel && !row.hidden);
+      const card = openedFromRanking === 'card' && overview.querySelector(`[data-local-card="${activeModel}"] a`);
+      const row = openedFromRanking && entries.find(row => row.dataset.rankingId === activeModel && !row.hidden);
       detail.hidden = true;
       content.replaceChildren();
       overview.hidden = false;
-      (trigger?.querySelector('a') || document.querySelector('#ranking-title')).focus({ preventScroll: true });
+      if (card) card.focus();
+      else (row?.querySelector('a') || document.querySelector('#ranking-title')).focus({ preventScroll: true });
       activeModel = null;
     }
   }
@@ -71,10 +74,18 @@
     row.querySelector('a').click();
   });
 
-  window.addEventListener('hashchange', event => {
-    if (modelFrom(location.hash) && !modelFrom(new URL(event.oldURL).hash)) {
-      history.replaceState({ fromRanking: true }, '');
+  overview.addEventListener('click', event => {
+    const cardLink = event.target.closest('[data-local-card] a');
+    if (cardLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      clickedCard = modelFrom(cardLink.hash);
     }
+  });
+  window.addEventListener('hashchange', event => {
+    const model = modelFrom(location.hash);
+    if (model && !modelFrom(new URL(event.oldURL).hash) && !history.state?.fromRanking) {
+      history.replaceState({ fromRanking: clickedCard === model ? 'card' : true }, '');
+    }
+    clickedCard = null;
     showView(true);
   });
   back.addEventListener('click', event => {

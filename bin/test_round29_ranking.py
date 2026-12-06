@@ -98,6 +98,26 @@ class RankingTest(unittest.TestCase):
         notes = fragment(self.render(), r'<div class="ranking-notes study-note">.*?</div>')
         self.assertIn('The arrow shows the change in the official ranking position published by the authors from the full set to the mini set. The official ranking excludes our local setups, so its mini-set position can differ by one or two places from the Place shown in this table.', notes)
 
+    def test_our_results_cards_link_to_local_details_and_match_table(self):
+        self.read_export()
+        html = self.render()
+        strip = fragment(html, r'<section class="ranking-our-results".*?</section>')
+        self.assertLess(html.index(strip), html.index('<table'))
+        self.assertEqual(strip.count('<article '), len(self.data['local']))
+        for model in self.data['local']:
+            ident = model['id']
+            card = fragment(strip, rf'<article [^>]*data-local-card="{ident}".*?</article>')
+            row = fragment(html, rf'<tr data-ranking-id="{ident}".*?</tr>')
+            place = fragment(row, r'<td [^>]*data-label="Place"[^>]*>.*?</td>')
+            passed = len({run['task'] for run in model['runs'] if run['reward']})
+            self.assertIn(f'{passed} of {len(self.data["tasks"])}', card)
+            self.assertIn(place.split('>')[1].split('<')[0], card)
+            self.assertIn(f'href="#model={ident}"', card)
+            self.assertIn('Details →', card)
+            self.assertIn(model['model'], card)
+            self.assertIn(model['agent'], card)
+            self.assertEqual(f'n={model["attempts_per_task"]} preliminary' in card, model['preliminary'])
+
     def test_task_results_explain_numbered_runs(self):
         self.read_export()
         html = self.render()
@@ -108,12 +128,17 @@ class RankingTest(unittest.TestCase):
                 count = model['attempts_per_task']
                 frequency = 'once' if count == 1 else f'{count} times'
                 examples = 'Run 1' if count == 1 else 'Run 1, Run 2 …'
-                self.assertIn(f'Each task was run {frequency} from scratch; every pill is one run ({examples}). '
-                              'Passed = all hidden tests passed; Failed · a/b = a of b hidden tests passed; '
-                              'Window = context window exceeded; Timeout = the checker timed out.', section)
+                self.assertIn(f'Each task was run {frequency} from scratch ({examples}).', section)
+                legend = fragment(section, r'<ul class="ranking-legend".*?</ul>')
+                self.assertEqual(re.findall(r'<li.*?<strong>(.*?)</strong> (.*?)</li>', legend), [
+                    ('Passed', 'all hidden tests passed'), ('Failed a/b', 'a of b hidden tests passed'),
+                    ('Window', 'context window exceeded'), ('Timeout', 'checker timed out'),
+                ])
+                headers = fragment(section, r'<div class="ranking-task-head".*?</div>')
+                self.assertEqual(list(map(int, re.findall(r'<span>Run (\d+)</span>', headers))),
+                                 list(range(1, count + 1)))
                 expected = sorted(run['k'] for run in model['runs'])
-                for pattern in (r'<span>Run (\d+)</span>', r'aria-label="Run (\d+),',
-                                r'<h4>Run (\d+) ·'):
+                for pattern in (r'aria-label="Run (\d+),', r'<h4>Run (\d+) ·'):
                     self.assertEqual(sorted(map(int, re.findall(pattern, section))), expected)
                 self.assertIn('data-sort-column="1">Run</button>', detail)
                 self.assertIn('few runs per task', detail)
@@ -137,6 +162,7 @@ class RankingTest(unittest.TestCase):
             self.assertNotIn('data-task', detail)
             self.assertNotIn('data-run', detail)
             self.assertIn('The authors do not publish per-task results for this configuration.', detail)
+            self.assertEqual(detail.count('<div class="ranking-stat glass">'), 2)
 
     def test_stale_or_invented_metric_fails_build_check(self):
         self.read_export()
@@ -168,6 +194,9 @@ class RankingTest(unittest.TestCase):
         section = fragment(html, r'<template data-model-detail="another-setup".*?</template>')
         self.assertIn('987,654', section)
         self.assertEqual(section.count('<tr data-run='), len(new['runs']))
+        attempts = new['attempts_per_task']
+        self.assertIn(f'<span>Run {attempts}</span>', section)
+        self.assertEqual(section.count('class="ranking-run-missing"'), len(self.data['tasks']) * attempts - len(new['runs']))
 
     def test_invalid_export_stops_before_publishing(self):
         self.read_export()

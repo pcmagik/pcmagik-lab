@@ -34,11 +34,40 @@
 .ranking-stat dd { margin: 0; color: var(--cyan); font-size: clamp(21px, 2.4vw, 36px); font-weight: 650; line-height: 1.17; overflow-wrap: anywhere; }
 .ranking-stat dd time { font-size: clamp(17px, 2vw, 28px); }
 .ranking-stat-unit { display: block; margin-top: 5px; font-size: 13px; font-weight: 500; color: var(--muted); }
-.ranking-stat dd a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 11px; }
-.ranking-stat dd a span { font-size: 14px; color: var(--text); font-weight: 550; }
-.ranking-stat dd .ranking-badge { margin-top: 7px; }
-
-.ranking-board h2, .ranking-section h2 { font-size: clamp(23px, 3vw, 34px); letter-spacing: -.025em; }
+#ranking-list > .ranking-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ranking-board h2, .ranking-section h2, .ranking-our-results h2 { font-size: clamp(23px, 3vw, 34px); letter-spacing: -.025em; }
+.ranking-our-results { margin-bottom: 30px; }
+.ranking-local-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+.ranking-local-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid #76ffe16b;
+  border-inline-start: 4px solid var(--cyan);
+  border-radius: var(--ranking-panel);
+  background: linear-gradient(130deg, #76ffe117, #76ffe107), var(--glass);
+  overflow-wrap: anywhere;
+}
+.ranking-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  color: var(--cyan);
+  font: 14px/1.35 var(--ranking-mono);
+}
+.ranking-local-card h3 { font-size: clamp(17px, 2vw, 23px); }
+.ranking-card-agent { color: var(--muted); }
+.ranking-card-score { display: grid; margin: auto 0 0; padding: 14px 0; color: var(--muted); font-size: 13px; }
+.ranking-card-score strong { color: var(--cyan); font-size: clamp(27px, 3.2vw, 43px); line-height: 1.15; }
+.ranking-local-card .button { min-height: 44px; border-color: #76ffe16b; }
 .ranking-controls {
   display: flex;
   align-items: end;
@@ -79,6 +108,10 @@
 .ranking-table td:first-child { color: var(--muted); font: 14px var(--ranking-mono); }
 .ranking-table td:nth-child(4) strong { color: var(--cyan); font-size: 20px; }
 .ranking-table td:nth-child(5) strong { font-size: 16px; }
+.ranking-table tbody tr[data-lab="local"] { background: #193438; }
+.ranking-table tbody tr[data-lab="local"]:is(:hover, :focus-within) { background: #224347; }
+.ranking-table tr[data-lab="local"] td:first-child { box-shadow: inset 4px 0 var(--cyan); }
+.ranking-table tr[data-lab="local"] .ranking-model-link strong { color: var(--cyan); font-weight: 750; }
 .ranking-model-link { display: flex; min-height: 44px; flex-wrap: wrap; gap: 2px 9px; align-items: baseline; align-content: center; }
 .ranking-model-link strong { font-size: 16px; }
 .ranking-qualifier, .ranking-sample { color: var(--muted); font-size: 13px; }
@@ -91,7 +124,7 @@
   padding: 3px 7px;
   font: 12px/1.35 var(--ranking-mono);
 }
-.ranking-local-mark { color: var(--cyan); }
+.ranking-local-mark { border-color: #76ffe170; padding: 4px 9px; color: var(--cyan); background: #76ffe11c; font-size: 14px; font-weight: 700; }
 .ranking-badge { color: var(--violet); background: #a78bfa12; }
 .ranking-table td:nth-child(4) .ranking-badge {
   color: #f3eaff;
@@ -128,8 +161,28 @@
   flex: 1 1 calc((100% + var(--summary-gap)) / var(--summary-columns) - var(--summary-gap));
 }
 .ranking-stats-detail .ranking-stat:nth-child(5) dd { font-size: clamp(17px, 2.1vw, 28px); }
-.ranking-stats-official { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 950px; }
+.ranking-stats-official { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 950px; }
 .ranking-section { margin: 32px 0; }
+.ranking-section[aria-labelledby="ranking-tasks-title"] > .study-note { margin: 6px 0 12px; }
+.ranking-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+}
+.ranking-legend li {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 4px 8px;
+  background: #ffffff07;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ranking-legend strong { color: var(--text); margin-inline-end: 4px; }
+.ranking-legend [data-state="pass"] strong { color: var(--cyan); }
+.ranking-legend :is([data-state="window"], [data-state="timeout"]) strong { color: var(--violet); }
 .ranking-tasks { display: grid; gap: 6px; }
 .ranking-task {
   border-radius: 11px;
@@ -137,7 +190,14 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-.ranking-task-line { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr); align-items: center; column-gap: 8px; }
+.ranking-task-head, .ranking-task-line {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ranking-task-width, 1fr)) repeat(var(--ranking-run-count), minmax(0, 1fr));
+  align-items: center;
+  column-gap: 8px;
+}
+.ranking-task-head { padding: 0 13px; color: var(--muted); font: 13px/1.35 var(--ranking-mono); }
+.ranking-task-head span { overflow-wrap: anywhere; }
 .ranking-task-line:has(.ranking-task-toggle:enabled) { cursor: pointer; }
 .ranking-task-toggle {
   display: grid;
@@ -160,8 +220,11 @@
 .ranking-task-toggle:enabled:hover strong { color: var(--cyan); }
 .ranking-task-toggle:disabled { cursor: default; }
 .ranking-task-toggle:disabled::after { content: none; }
-.ranking-attempts { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
+.ranking-run-missing { color: var(--muted); }
 .ranking-pill {
+  justify-self: start;
+  min-width: min(100%, 44px);
+  max-width: 100%;
   min-height: 44px;
   padding: 5px 10px;
   border: 1px solid var(--line);
@@ -169,8 +232,10 @@
   color: var(--text);
   background: #ffffff07;
   font-size: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
-.ranking-pill span { color: var(--muted); font: 11px var(--ranking-mono); }
+.ranking-pill-short { display: none; }
 .ranking-pill[data-state="pass"] { color: var(--cyan); border-color: #76ffe145; background: #76ffe110; }
 .ranking-pill:is([data-state="window"], [data-state="timeout"]) { color: var(--violet); border-color: #bd9cff55; background: #bd9cff12; }
 .ranking-pill:hover, .ranking-pill[aria-expanded="true"] { border-color: currentColor; }
@@ -200,6 +265,8 @@
 
 @media (max-width: 720px) {
   .ranking-stats, .ranking-stats-official { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #ranking-list > .ranking-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #ranking-list > .ranking-stats .ranking-stat:last-child { grid-column: 1 / -1; }
   .ranking-stats-detail { --summary-columns: 2; }
   .ranking-attempt-stats { margin-bottom: 0; }
   .ranking-controls { gap: 6px 12px; }
@@ -224,9 +291,20 @@
   .ranking-table td:nth-child(n+4)::before { content: attr(data-label); display: block; color: var(--muted); font-size: 12px; }
   .ranking-table tr[data-lab="local"] td:nth-child(4) { grid-column: 1 / -1; }
   .ranking-table tr[data-lab="local"] td:nth-child(n+5) { display: none; }
-  .ranking-task-line, .ranking-charts { grid-template-columns: minmax(0, 1fr); }
-  .ranking-task-line { row-gap: 4px; }
-  .ranking-attempts { padding-bottom: 5px; }
+  .ranking-table tbody tr[data-lab="local"] { border-inline-start: 4px solid var(--cyan); }
+  .ranking-table tr[data-lab="local"] td:first-child { box-shadow: none; }
+  .ranking-charts { grid-template-columns: minmax(0, 1fr); }
+  .ranking-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ranking-legend strong { display: block; }
+  .ranking-tasks { --ranking-task-width: 1.75fr; }
+  .ranking-task { padding-inline: 8px; }
+  .ranking-task-head { padding-inline: 9px; }
+  .ranking-task-head, .ranking-task-line { column-gap: 5px; }
+  .ranking-task-toggle { padding-inline-end: 16px; }
+  .ranking-task-toggle::after { inset-inline-end: 1px; }
+  .ranking-pill { padding-inline: 4px; font-size: 11px; }
+  .ranking-pill-label { display: none; }
+  .ranking-pill-short { display: inline; }
   .ranking-run-scroll .ranking-run-table th:first-child { min-width: 0; }
   .ranking-run-table :is(th, td):nth-child(-n+4) { padding-inline: 5px; }
   .ranking-run-task { display: block; max-width: 86px; overflow: hidden; text-overflow: ellipsis; }

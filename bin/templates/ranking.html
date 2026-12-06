@@ -6,6 +6,11 @@
       <p>Hidden tests give each run a pass or fail. The official ranking uses mini-swe-agent. Local runs reload the model each time on {{rig}}.</p>
       <p class="ranking-warning"><q>Use it to compare setups, not to quote a DeepSWE score</q> <span>— dataset authors</span></p>
     </div>
+    <section class="ranking-our-results" aria-labelledby="ranking-our-title"{{local_hidden}}>
+      <h2 id="ranking-our-title">Our results</h2>
+      <p class="study-note">Only our setups have per-task details. Commercial setups show the two published scores.</p>
+      <div class="ranking-local-cards">{{local_cards}}</div>
+    </section>
     <dl class="ranking-stats">{{stats}}</dl>
     <section class="ranking-board" aria-labelledby="ranking-board-title">
       <h2 id="ranking-board-title">All configurations</h2>

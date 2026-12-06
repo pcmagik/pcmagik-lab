@@ -1,0 +1,50 @@
+<main id="main" class="wrap content-wrap interior ranking">
+  <section id="ranking-list" aria-labelledby="ranking-title">
+    <div class="ranking-intro">
+      <h1 class="page-title" id="ranking-title" tabindex="-1">DeepSWE-mini <span>ranking</span></h1>
+      <p>Local setups and official cloud configurations on the same {{task_count}} software engineering tasks.</p>
+      <p>Hidden tests give each run a pass or fail. The official ranking uses mini-swe-agent. Local runs reload the model each time on {{rig}}.</p>
+      <p class="ranking-warning"><q>Use it to compare setups, not to quote a DeepSWE score</q> <span>— dataset authors</span></p>
+    </div>
+    <dl class="ranking-stats">{{stats}}</dl>
+    <section class="ranking-board" aria-labelledby="ranking-board-title">
+      <h2 id="ranking-board-title">All configurations</h2>
+      <div class="ranking-controls" hidden>
+        <label>Lab <select id="ranking-lab" autocomplete="off">
+          <option value="all">All labs</option><option>OpenAI</option><option>Anthropic</option>
+          <option>Google</option><option value="local">Local</option><option value="other">Other</option>
+        </select></label>
+        <label class="ranking-toggle"><input type="checkbox" id="ranking-local"> Local only</label>
+        <label>Sort by <select id="ranking-sort" autocomplete="off">
+          <option value="place">Place</option><option value="model">Model (A–Z)</option>
+          <option value="lab">Lab (A–Z)</option><option value="mini">{{task_count}} tasks (highest)</option>
+          <option value="full">{{full_count}} tasks (highest)</option><option value="move">Place vs {{full_count}} tasks (largest climb)</option>
+        </select></label>
+        <p id="ranking-count" role="status"></p>
+      </div>
+      <div class="glass ranking-table-frame">
+        <table class="ranking-table" role="table" aria-labelledby="ranking-board-title">
+          <thead role="rowgroup"><tr role="row">
+            <th scope="col" role="columnheader">Place</th><th scope="col" role="columnheader">Model / setup</th>
+            <th scope="col" role="columnheader">Lab</th><th scope="col" role="columnheader">{{task_count}} tasks</th>
+            <th scope="col" role="columnheader">{{full_count}} tasks</th><th scope="col" role="columnheader">{{place_comparison}}</th>
+          </tr></thead>
+          <tbody role="rowgroup" id="ranking-rows">{{rows}}</tbody>
+        </table>
+      </div>
+      <p id="ranking-empty" class="study-note" hidden>No configurations match this filter.</p>
+      <div class="ranking-notes study-note">
+        <p><strong>Local</strong> marks runs on our hardware. Parentheses mark provisional places. Ties share a place.</p>
+        <p>{{preliminary_note}}</p>
+        <p>Official place from the full set to the mini set · ▲ climb · ▼ drop · – no change.</p>
+        <p>– = not measured yet (local comparisons).</p>
+      </div>
+    </section>
+  </section>
+  <section id="ranking-detail" hidden>
+    <a class="button ranking-back" href="#ranking-title">← Back to ranking</a>
+    <div id="ranking-detail-content"></div>
+  </section>
+  {{details}}
+  <p class="ranking-sources study-note">Sources <a href="https://huggingface.co/datasets/LocalLLaMA/deepswe-mini">LocalLLaMA/deepswe-mini ↗</a> <a href="https://deepswe.datacurve.ai/">Official DeepSWE ranking ↗</a> <a href="/data/ranking-deepswe-mini.json">Data export ↗</a></p>
+</main>

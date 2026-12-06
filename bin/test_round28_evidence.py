@@ -193,6 +193,7 @@ class RunDefectTest(EpisodeFixture):
         for path in ['CNAME', '.nojekyll', 'README.md', 'LICENSE']:
             self.write(path, 'Fixture asset')
         self.load()
+        shutil.copyfile(FIXTURES.parent / 'round29/ranking-minimal.json', self.root / 'data/ranking-deepswe-mini.json')
         site.build()
         destination = self.root / '.tmp/public'
         with patch.object(package_site, 'ROOT', self.root):

@@ -20,7 +20,7 @@ class Links(HTMLParser):
 
 
 def navigation(root):
-    pages = [root / 'index.html', root / 'episodes/index.html', root / '404.html']
+    pages = [root / 'index.html', root / 'episodes/index.html', root / 'ranking/index.html', root / '404.html']
     pages += sorted((root / 'episodes').glob('*/index.html'))
     count = len(json.loads((root / "data/episodes.json").read_text())["episodes"])
     normalized = []
@@ -35,9 +35,10 @@ def navigation(root):
             assert counters == ([f'{count:02}'] if count else []), f'M2 {relative}: counter'
             assert re.search(r'>Benchmarks</a>', fragment), f'M1 {relative}: Benchmarks without counter'
             links = Links(fragment).links
-            assert [a['href'] for a in links] == [('#episodes' if relative == 'index.html' else '/#episodes'), '/episodes/', '/#method', 'https://github.com/pcmagik/pcmagik-lab'] + extra, f'N2 {relative}: destinations'
+            assert [a['href'] for a in links] == [('#episodes' if relative == 'index.html' else '/#episodes'), '/episodes/', '/ranking/', '/#method', 'https://github.com/pcmagik/pcmagik-lab'] + extra, f'N2 {relative}: destinations'
             assert re.search(r'>Episodes(?: <sup>\d+</sup>)?</a>', fragment), f'N2 {relative}: label'
-            assert [a.get('aria-current') for a in links] == [None, current] + [None] * (len(links)-2), f'N3 {relative}: active link'
+            ranking_current = 'page' if relative == 'ranking/index.html' else None
+            assert [a.get('aria-current') for a in links] == [None, current, ranking_current] + [None] * (len(links)-3), f'N3 {relative}: active link'
         normalized.append(re.sub(r' aria-current="[^"]*"', '', nav + mobile).replace('href="#episodes"', 'href="/#episodes"'))
     assert len(set(normalized)) == 1, 'N4: shared navigation differs'
     print(f'PASS N1–N4: {root}, {len(pages)} pages')

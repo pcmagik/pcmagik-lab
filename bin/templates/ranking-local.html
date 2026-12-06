@@ -1,0 +1,34 @@
+<div class="ranking-intro">
+  <p class="eyebrow"><span class="dot"></span> LOCAL SETUP</p>
+  <h1 class="page-title" tabindex="-1">{{model}}</h1>
+  <dl class="ranking-meta">
+    <div><dt>Agent</dt><dd>{{agent}}</dd></div>
+    <div><dt>Hardware</dt><dd>{{hardware}}</dd></div>
+    <div><dt>Engine</dt><dd>{{engine}}</dd></div>
+    <div><dt>Attempts per task{{planned}}</dt><dd>{{attempts}}</dd></div>
+  </dl>
+  {{badge}}
+</div>
+<dl class="ranking-stats ranking-stats-detail">{{summary}}</dl>
+<section class="ranking-section" aria-labelledby="ranking-tasks-title">
+  <h2 id="ranking-tasks-title">Task results</h2>
+  <p class="study-note">Easiest first, by the official pass rate across configurations. Select a task or an attempt to see the run details.</p>
+  <div class="ranking-tasks">{{tasks}}</div>
+</section>
+<section class="ranking-section" aria-labelledby="ranking-charts-title">
+  <h2 id="ranking-charts-title">Time and context by task</h2>
+  <div class="ranking-charts">{{charts}}</div>
+</section>
+<section class="ranking-section" aria-labelledby="ranking-runs-title">
+  <h2 id="ranking-runs-title">All runs</h2>
+  <p class="study-note">Select a column heading to sort. On small screens, swipe within the table to see every column.</p>
+  <div class="measurement-table-wrap glass ranking-run-scroll" tabindex="0" role="region" aria-labelledby="ranking-runs-title">
+    {{run_table}}
+  </div>
+  <p class="study-note">– = not measured yet</p>
+</section>
+<div class="ranking-notes study-note">
+  <p>These results apply to {{model}} with {{agent}} on the setup shown above.</p>
+  <p>With {{task_count}} tasks and few attempts per task, only large differences can be distinguished.</p>
+  <p>Data as of <time datetime="{{datetime}}">{{stan}}</time>.</p>
+</div>

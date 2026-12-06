@@ -23,6 +23,7 @@ class ExportedMetric:
         self.ep = json.loads((self.fixture / 'episode.json').read_text())
         self.feed = dict(schema_version=2, generated='2026-11-14', episodes=[self.ep])
         (self.root / 'data').mkdir()
+        shutil.copyfile(FIXTURE.parent / 'round29/ranking-minimal.json', self.root / 'data/ranking-deepswe-mini.json')
         shutil.copytree(site.ROOT / 'bin/templates', self.root / 'bin/templates')
         for run in self.ep['measurements']:
             for key in ['prompt', 'strona', 'zrzut', 'zrzut_390', 'zrzut_390_kadr']:
